@@ -1,5 +1,6 @@
 // first: a preview sets itself up before anything below reads how Yogurt was started
 import './preview'
+import './localBuild'
 import { appIconOf, type AppIcon } from '../shared/appIcon'
 import { isSpoken } from '../shared/spoken'
 import { createShareGuard, hiddenWhenSharing, newWindow } from './windows'
