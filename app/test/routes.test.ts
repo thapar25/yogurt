@@ -53,6 +53,13 @@ describe('who reads a track', () => {
     expect(engineFor({ parakeet: true, cohere: true, language: 'swedish' }).engine).toBe('parakeet')
     expect(engineFor({ parakeet: true, cohere: true, language: 'hindi' }).engine).toBe('whisper')
   })
+  it('Flex for Hindi once it is there, picked or heard, and whisper without it or after it failed', () => {
+    expect(engineFor({ parakeet: true, cohere: true, flex: true, language: 'hi' }).engine).toBe('flex')
+    expect(engineFor({ parakeet: true, flex: true, language: 'hindi' }).engine).toBe('flex')
+    expect(engineFor({ parakeet: true, cohere: true, language: 'hi' }).engine).toBe('whisper')
+    expect(engineFor({ parakeet: true, flex: true, language: 'hi', skip: 'flex' }).engine).toBe('whisper')
+    expect(engineFor({ parakeet: true, cohere: true, flex: true, language: 'en' }).engine).toBe('cohere')
+  })
   it('whisper while the language is not known', () => {
     expect(engineFor({ parakeet: true, cohere: true }).engine).toBe('whisper')
   })

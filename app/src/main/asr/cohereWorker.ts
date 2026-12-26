@@ -1,12 +1,14 @@
 import { createServer, type ServerResponse } from 'node:http'
-import { OutputTruncated, TranscribeModel } from 'transcribe-cpp'
+import { OutputRepetition, OutputTruncated, TranscribeModel } from 'transcribe-cpp'
 
 /**
  * cohere-server: Cohere Transcribe 2 Nano (transcribe.cpp, through its TypeScript bindings) behind the same small
  * HTTP API as whisper-server and parakeet-server, in a utility process of its own. The model stays loaded across
  * chunks, and asr/server.ts starts, checks and relaunches it like the other two.
  *   GET /            → ok, once the model is loaded
- *   POST /inference  → file (16 kHz mono wav), language (always), max_tokens
+ * Indic-Transcribe-Flex runs in one of these too (its own process, asr/index.ts).
+ *   POST /inference  → file (16 kHz mono wav), language (always), max_tokens, timestamps (none: a model without word times),
+ *                      script (Flex: latin, or original for each word in its own)
  *                    ← {"text": "...", "words": [{"text": "Hola", "start": 0.08, "end": 0.4}], "truncated": true when it hit max_tokens}
  * Arguments as parakeet-server takes them: -m MODEL --host H --port N [-t THREADS] [-ng]
  */
@@ -20,7 +22,7 @@ const answer = (res: ServerResponse, status: number, body: unknown) => {
 }
 
 async function main() {
-  // -ng: the processor (Windows and Linux, as Parakeet: nobody measured Vulkan); else the graphics where there are some (Metal on a Mac)
+  // -ng: the processor (Cohere on Windows and Linux, as Parakeet: nobody measured Vulkan); else the graphics where there are some (Metal on a Mac)
   const model = await TranscribeModel.load(arg('-m')!, { backend: process.argv.includes('-ng') ? 'cpu' : 'auto' })
   process.stderr.write(`cohere_backend_init_gpu: using ${/^MTL/.test(model.backend) ? 'Metal' : /vulkan/i.test(model.backend) ? 'Vulkan' : 'CPU'} backend\n`)
   const server = createServer(async (req, res) => {
@@ -39,10 +41,12 @@ async function main() {
       // a session per request: its context is the token cap (a loop stops there, not at 512)
       const session = model.createSession({ nThreads: threads, nCtx: Number(form.get('max_tokens')) || 0 })
       try {
-        const r = await session.run(pcm, { language, timestamps: 'word' })
+        // Flex's model file has its Latin letters switch where the punctuation switch is: transcribe.cpp 0.6.0 has none of its own for it
+        const script = form.get('script')
+        const r = await session.run(pcm, { language, ...(script ? { pnc: script === 'latin' ? 'off' : 'on' } : {}), timestamps: form.get('timestamps') === 'none' ? 'none' : 'word' })
         answer(res, 200, { text: r.text, words: r.words.map((w) => ({ text: w.text, start: w.t0Ms / 1000, end: w.t1Ms / 1000 })) })
       } catch (e) {
-        if (e instanceof OutputTruncated) return answer(res, 200, { text: '', words: [], truncated: true })
+        if (e instanceof OutputTruncated || e instanceof OutputRepetition) return answer(res, 200, { text: '', words: [], truncated: true })
         throw e
       } finally { session.dispose() }
     } catch (e) { answer(res, 500, { error: e instanceof Error ? e.message : String(e) }) }

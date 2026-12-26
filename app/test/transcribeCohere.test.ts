@@ -1,7 +1,7 @@
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { COHERE_FAILURES, COHERE_MIN_MS, cohereMaxTokens, createCohereReader, createTranscriber, leadIn, PARAKEET_LOCK_MS, unzeroed } from '../src/main/asr/transcribe'
+import { COHERE_FAILURES, COHERE_MIN_MS, cohereMaxTokens, createCohereReader, createFlexReader, createTranscriber, flexMaxTokens, leadIn, PARAKEET_LOCK_MS, unzeroed } from '../src/main/asr/transcribe'
 import type { Chunk } from '../src/main/asr/chunker'
 
 const servers: Server[] = []
@@ -195,5 +195,71 @@ describe('cohere-server fails while a meeting runs', () => {
       await tr(chunk('me', 36_000))
       expect(co.seen.length).toBeGreaterThan(asked)
     } finally { restore() }
+  })
+})
+
+describe('Flex, for Hindi mixed with English', () => {
+  const says = 'to meeting kal das baje hai'
+  it('is told Hindi, asks for no word times, and writes one line over the chunk', async () => {
+    const fx = await stub(() => ({ text: says, words: [] }))
+    const r = await createFlexReader(fx)(chunk('them', 60_000), 'hi')
+    expect(fx.seen[0].fields).toMatchObject({ language: 'hi', timestamps: 'none', max_tokens: String(flexMaxTokens(10)) })
+    expect(r).toMatchObject([{ track: 'them', startMs: 60_000, endMs: 70_000, text: says }])
+  })
+  it('gets no earlier audio in front of a short chunk: without word times its words would be written twice', async () => {
+    const fx = await stub(() => ({ text: 'हाँ.', words: [] }))
+    await createFlexReader(fx)(chunk('them', 0, 2), 'hi', new Float32Array(16000 * 4))
+    expect(fx.seen[0].samples).toBe(32000)
+  })
+  it('writes nothing for the word it makes up on noise', async () => {
+    const fx = await stub(() => ({ text: 'REDACTED', words: [] }))
+    expect(await createFlexReader(fx)(chunk('them', 0), 'hi')).toEqual([])
+  })
+  it('reads a track whose picked language is Hindi, and whisper reads the chunk it loops on', async () => {
+    const back = quiet()
+    const fx = await stub((n) => (n > 1 ? { text: '', truncated: true } : { text: says, words: [] })), wh = await stub(() => whisperSays('नमस्ते दोस्तों', 'hindi'))
+    const read = createTranscriber({ ...wh, flex: fx, language: () => 'hi' })
+    expect((await read(chunk('them', 0)))[0].text).toBe(says)
+    expect(wh.seen).toHaveLength(0)
+    expect((await read(chunk('them', 10_000)))[0].text).toBe('नमस्ते दोस्तों')
+    back()
+  })
+  it('Cohere writes the chunks with no Hindi in them, and the notes follow in English', async () => {
+    const back = quiet(), onLanguage = vi.fn()
+    const said = ['We didn t ship it last week', 'hum kal subah release kar denge']
+    const fx = await stub((n, f) => ({ text: f.script === 'original' ? 'हम कल सुबह release कर देंगे' : said[Math.min(n, 1)], words: [] })), co = await stub(() => cohereSays("We didn't ship it last week.")), wh = await stub(() => whisperSays('x'))
+    const read = createTranscriber({ ...wh, flex: fx, cohere: co, language: () => 'hi', onLanguage })
+    expect((await read(chunk('them', 0)))[0].text).toBe("We didn't ship it last week.")
+    expect(co.seen[0].fields.language).toBe('en')
+    expect((await read(chunk('them', 10_000)))[0].text).toBe('hum kal subah release kar denge (हम कल सुबह release कर देंगे)')
+    expect(co.seen).toHaveLength(1)
+    expect(new Set(onLanguage.mock.calls.map((c) => c[1]))).toEqual(new Set(['english']))
+    back()
+  })
+  it('hears Punjabi though Hindi was picked, and gives its original in Gurmukhi', async () => {
+    const back = quiet()
+    const fx = await stub((_n, f) => ({ text: f.script === 'latin' ? 'asi kal office vich milange te gall karange' : 'ਅਸੀਂ ਕੱਲ੍ਹ office ਵਿੱਚ ਮਿਲਾਂਗੇ ਤੇ ਗੱਲ ਕਰਾਂਗੇ', words: [] })), wh = await stub(() => whisperSays('x'))
+    const read = createTranscriber({ ...wh, flex: fx, language: () => 'hi' })
+    expect((await read(chunk('them', 0)))[0].text).toBe('asi kal office vich milange te gall karange (ਅਸੀਂ ਕੱਲ੍ਹ office ਵਿੱਚ ਮਿਲਾਂਗੇ ਤੇ ਗੱਲ ਕਰਾਂਗੇ)')
+    expect(fx.seen.map((s) => [s.fields.script, s.fields.language])).toEqual([['latin', 'hi'], ['original', 'pa']])
+    back()
+  })
+  it('keeps Flex where the English model reads other words altogether: it was not English', async () => {
+    const back = quiet()
+    const fx = await stub((_n, f) => ({ text: f.script === 'latin' ? 'purushula sthanamlo satellite pampinchadam jarigindi' : 'పురుషుల స్థానంలో satellite పంపించడం జరిగింది', words: [] })), co = await stub(() => cohereSays('Push the stand low satellite pumping.')), wh = await stub(() => whisperSays('x'))
+    const read = createTranscriber({ ...wh, flex: fx, cohere: co, language: () => 'te' })
+    expect((await read(chunk('them', 0)))[0].text).toContain('(పురుషుల')
+    back()
+  })
+  it('leaves a track to whisper for the rest of the meeting after failing twice in a row', async () => {
+    const back = quiet(), onFailed = vi.fn()
+    const fx = await stub(() => ({ __status: 500 })), wh = await stub(() => whisperSays('नमस्ते दोस्तों', 'hindi'))
+    const read = createTranscriber({ ...wh, flex: { ...fx, onFailed }, language: () => 'hi' })
+    for (let i = 0; i < 3; i++) expect((await read(chunk('them', i * 10_000)))[0].text).toBe('नमस्ते दोस्तों')
+    expect(onFailed).toHaveBeenCalledOnce()
+    const asked = fx.seen.length
+    await read(chunk('them', 40_000))
+    expect(fx.seen).toHaveLength(asked)
+    back()
   })
 })

@@ -343,7 +343,8 @@ const asrOff = (): string | null => asrKillSwitch(process.env, loadSettings(join
 /** Cohere is wanted now: the spoken language picked, or (Multi-language) the computer's own, is one it reads first */
 const cohereWanted = (): boolean => {
   const s = loadSettings(join(userDataDir(), 'settings.json')), spoken = spokenSetting(s)
-  return !asrOff() && cohereFirst(spoken === 'multi' ? localeOf(s, systemLocale()) : spoken)
+  // English between India's languages is Cohere's too
+  return !asrOff() && cohereFirst(spoken === 'indic' ? 'en' : spoken === 'multi' ? localeOf(s, systemLocale()) : spoken)
 }
 /** why Parakeet is not used: the kill switch (YOGURT_ASR=whisper, or "asr": "whisper" in settings.json), or a build without parakeet-server */
 const parakeetOff = (): string | null => asrOff()
@@ -984,6 +985,8 @@ app.whenReady().then(() => {
     weakWhisper: (id) => rereads?.note(id),
     // Cohere for the languages it reads first, once downloaded (and not switched off)
     cohere: () => (asrOff() ? undefined : setup.installed()?.cohere),
+    // Indic-Transcribe-Flex for Hindi: a file named by hand for now, until the catalog has a download for it
+    flex: () => { const f = process.env.YOGURT_FLEX_MODEL; return f && !asrOff() && existsSync(f) ? f : undefined },
     // a meeting in one of them before Cohere is in: it is fetched, and the meeting read again from its recording once it is
     wantCohere: (id) => { if (asrOff()) return; setup.wantCohere(); if (id) cohereRereads?.note(id) },
     // a language Parakeet doesn't cover: remembered, and the bigger whisper is fetched where there is only the small one

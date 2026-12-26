@@ -2,7 +2,7 @@ import { usePopoverPresence } from '../motion'
 import { ActionTooltip } from './ActionTooltip'
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { Check, ChevronDown, ChevronLeft, ChevronRight } from './Icons'
-import { pickableLanguages, spokenLanguageName, type Spoken } from '../../../shared/spoken'
+import { INDIC, pickableLanguages, spokenLanguageName, type Spoken } from '../../../shared/spoken'
 import { language, t } from '../../../shared/i18n'
 import { PopupLayer } from './PopupLayer'
 import { Modal, ModalClose } from './Modal'
@@ -140,10 +140,13 @@ export function SpokenPicker({ state: [spoken, pick], settings = false, disabled
   if (settings) return <SettingsSelect id="settings-spoken" data-testid="settings-spoken" aria-describedby="settings-spoken-description"
     value={spoken} disabled={disabled} display={name} onValueChange={value => pick(value as Spoken)} items={[
       { value: 'en', label: t('English only') },
+      { value: INDIC, label: spokenLanguageName(INDIC, ui) },
       { value: 'multi', label: t('Auto'), divider: true },
       ...languages.filter(l => l.code !== 'en').map(l => ({ value: l.code, label: l.name })),
     ]} />
   const row = 'workspace-menu-row'
+  /** picked from the first menu, not from the list of languages */
+  const first = spoken === 'en' || spoken === INDIC
   const tick = (on: boolean) => <Check size={15} aria-hidden="true" className={`ms-auto shrink-0 ${on ? '' : 'invisible'}`} />
   const about = t('Yogurt listens for the language being spoken. Pick it for meetings that are not in English.')
   const toggle = (e: React.MouseEvent) => { setListing(false); setOpen((o) => o ? false : e.detail > 0 ? 'pointer' : 'keyboard') }
@@ -174,11 +177,15 @@ export function SpokenPicker({ state: [spoken, pick], settings = false, disabled
             <span>{t('English only')}</span>
             {tick(spoken === 'en')}
           </button>
-          <button role="menuitemradio" aria-checked={spoken !== 'en'} aria-haspopup="listbox" data-testid="spoken-multi" title={about} onClick={list} className={`group ${row}`}>
-            <span className="truncate">{spoken === 'en' ? t('Other language') : picked}</span>
+          <button role="menuitemradio" aria-checked={spoken === INDIC} data-testid="spoken-indic" onClick={() => choose(INDIC)} className={row}>
+            <span>{spokenLanguageName(INDIC, ui)}</span>
+            {tick(spoken === INDIC)}
+          </button>
+          <button role="menuitemradio" aria-checked={!first} aria-haspopup="listbox" data-testid="spoken-multi" title={about} onClick={list} className={`group ${row}`}>
+            <span className="truncate">{first ? t('Other language') : picked}</span>
             {/* one mark at the row's end: the tick when it is picked, which turns into the arrow while the row is pointed at or focused */}
             <span className="ms-auto grid shrink-0 place-items-center *:col-start-1 *:row-start-1">
-              <Check size={15} aria-hidden="true" className={`group-hover:opacity-0 group-focus-visible:opacity-0 ${spoken !== 'en' ? '' : 'invisible'}`} />
+              <Check size={15} aria-hidden="true" className={`group-hover:opacity-0 group-focus-visible:opacity-0 ${first ? 'invisible' : ''}`} />
               <ChevronRight size={15} aria-hidden="true" className="text-muted opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 rtl:-scale-x-100" />
             </span>
           </button>

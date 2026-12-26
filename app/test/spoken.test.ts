@@ -44,6 +44,12 @@ describe('the spoken language setting', () => {
     expect(known.map(spokenOf)).toEqual(known)
     expect(spokenOf(unknown)).toBe('en')
   })
+  it("English with India's languages: its own choice, read as Hindi until a chunk says otherwise", () => {
+    expect(spokenOf('indic')).toBe('indic')
+    expect(whisperLanguage('indic')).toBe('hi')
+    expect(spokenLanguageName('indic', 'en')).toBe('English + Indian languages')
+    expect(pickableLanguages('en').map((l) => l.code)).not.toContain('indic')
+  })
   it('English only is the default, so only Multi-language is written down', () => {
     const file = join(mkdtempSync(join(tmpdir(), 'yogurt-spoken-')), 'settings.json')
     updateSettings(file, { spoken: 'multi' })

@@ -12,15 +12,17 @@ export const WHISPER_CODES = [
   'gl', 'mr', 'pa', 'si', 'km', 'sn', 'yo', 'so', 'af', 'oc', 'ka', 'be', 'tg', 'sd', 'gu', 'am', 'yi', 'lo', 'uz', 'fo',
   'ht', 'ps', 'tk', 'nn', 'mt', 'sa', 'lb', 'my', 'bo', 'tl', 'mg', 'as', 'tt', 'haw', 'ln', 'ha', 'ba', 'jw', 'su',
 ] as const
-/** Multi-language with nothing pinned (whisper hears which language it is), or the one language every chunk is in */
-export type Spoken = 'multi' | (typeof WHISPER_CODES)[number]
+/** English with India's languages mixed in, also mid-sentence (main/asr/indic.ts hears which) */
+export const INDIC = 'indic'
+/** Multi-language with nothing pinned (whisper hears which language it is), English with India's languages, or the one language every chunk is in */
+export type Spoken = 'multi' | typeof INDIC | (typeof WHISPER_CODES)[number]
 /** how many languages whisper can hear */
 export const WHISPER_LANGUAGES = WHISPER_CODES.length
 
-export const isSpoken = (v: unknown): v is Spoken => v === 'multi' || (WHISPER_CODES as readonly unknown[]).includes(v)
+export const isSpoken = (v: unknown): v is Spoken => v === 'multi' || v === INDIC || (WHISPER_CODES as readonly unknown[]).includes(v)
 export const spokenOf = (v: unknown): Spoken => (isSpoken(v) ? v : 'en')
 /** what whisper is told for each chunk: the language picked, or nothing (it detects, then keeps each track's language) */
-export const whisperLanguage = (s: Spoken): string | undefined => (s === 'multi' ? undefined : s)
+export const whisperLanguage = (s: Spoken): string | undefined => (s === 'multi' ? undefined : s === INDIC ? 'hi' : s)
 
 /** the ISO 639-1 code a locale starts with, for whisper's codes that differ from it */
 const ISO: Record<string, string> = { jw: 'jv', no: 'nb' }
@@ -28,6 +30,7 @@ export const isoOf = (code: string): string => ISO[code] ?? code
 
 /** a language's name in the interface's language, capitalized ('es' in Spanish: 'Español') */
 export function spokenLanguageName(code: string, ui: string): string {
+  if (code === INDIC) return 'English + Indian languages'
   let name = code
   try { name = new Intl.DisplayNames([ui, 'en'], { type: 'language', fallback: 'code' }).of(isoOf(code)) ?? code } catch { /* an unknown locale */ }
   return name.charAt(0).toLocaleUpperCase(ui) + name.slice(1)
