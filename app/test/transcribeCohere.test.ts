@@ -232,7 +232,8 @@ describe('Flex, for Hindi mixed with English', () => {
     expect((await read(chunk('them', 0)))[0].text).toBe("We didn't ship it last week.")
     expect(co.seen[0].fields.language).toBe('en')
     expect((await read(chunk('them', 10_000)))[0].text).toBe('hum kal subah release kar denge (हम कल सुबह release कर देंगे)')
-    expect(co.seen).toHaveLength(1)
+    // read by Cohere too, for the English in it: there is none
+    expect(co.seen).toHaveLength(2)
     expect(new Set(onLanguage.mock.calls.map((c) => c[1]))).toEqual(new Set(['english']))
     back()
   })

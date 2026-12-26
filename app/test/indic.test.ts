@@ -36,6 +36,15 @@ describe("India's languages in Latin letters", () => {
     expect(inHindi('wo aapke haath mein hai we may all get the same thing how we use them is up to you', 'वो आपके हाथ में है वी मे all get द same thing हाउ वी use them is up to you'))
       .toBe('wo aapke haath mein hai (वो आपके हाथ में है) we may all get the same thing how we use them is up to you')
   })
+  it("takes a stretch of English from the English model, and nothing where it made English out of Hindi", () => {
+    const latin = 'This is how well the gold switching works in aur patterns abhi main Hindi bolunga aur phir dekhenge'
+    const hi = 'This is how well the gold switching works in our patterns अभी मैं Hindi बोलूँगा और फिर देखेंगे'
+    expect(withOriginal(latin, { hi }, spokenIn(latin), 'This is how well the code switching works in our, uh, patterns.'))
+      .toBe('This is how well the code switching works in our, uh, patterns. abhi main Hindi bolunga aur phir dekhenge (अभी मैं Hindi बोलूँगा और फिर देखेंगे)')
+    const africa = 'I find it fascinating that Africa ka jo big five hai typically like India has all of them'
+    expect(withOriginal(africa, { hi: 'I find it fascinating that Africa का जो big five है typically like India has all of them' }, spokenIn(africa), 'I find it fascinating that Africa is a big five typically. Like, India has all of them.'))
+      .toBe('I find it fascinating that Africa ka jo big five hai (का जो big five है) typically. Like, India has all of them.')
+  })
   it('gives no brackets to English that Flex wrote in another script, or to a line all in Latin letters', () => {
     expect(inHindi('But when we cook it', 'Bट when we cook it')).toBe('But when we cook it')
     expect(inHindi('there will be some differences', 'there विल बी some differences')).toBe('there will be some differences')

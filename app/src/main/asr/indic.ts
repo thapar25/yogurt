@@ -165,12 +165,35 @@ function lineUp(latin: string[], original: string[]): number[] {
   return at
 }
 
+/** a stretch of English this long, in words, can be told from a stray one, and lined up with the English model's reading */
+const STRETCH = 4
+/**
+ * A stretch of English as the English model heard it, which knows more names and new words and writes punctuation:
+ * only where the two mostly agree. On Indian speech that model makes up English ("Africa ka jo big five hai" came out
+ * as "Africa is a big five"), so nothing that is not already English here is taken from it.
+ */
+function inEnglish(said: string[], english: string[]): string[] {
+  if (said.length < STRETCH || !english.length || indicHits(said.map(bare).filter((w) => w !== 'aur')) > said.length * 0.1) return said
+  const at = lineUp(said, english)
+  const same = english.map((w, j) => at[j] >= 0 && bare(w) === bare(said[at[j]]))
+  const first = same.indexOf(true), last = same.lastIndexOf(true)
+  if (first < 0 || same.filter(Boolean).length < said.length * 0.6) return said
+  // out to the stretch's own ends: a word the two heard differently there is taken too when it sounds alike
+  const near = (j: number, i: number) => j >= 0 && j < english.length && i >= 0 && i < said.length && alike(skeleton(english[j]), skeleton(said[i])) >= 0.5
+  let from = first, to = last, i = at[first], k = at[last]
+  while (near(from - 1, i - 1)) { from--; i-- }
+  while (near(to + 1, k + 1)) { to++; k++ }
+  return [...said.slice(0, i), ...english.slice(from, to + 1), ...said.slice(k + 1)]
+}
+
 /**
  * The reading in Latin letters, each stretch in an Indian language followed by its original in brackets:
  * "the build is green aur hum kal release karenge (और हम कल release करेंगे) if it stays so". `originals` has a reading in
- * its own script for each language of spokenIn. English words come from the original, which spells them better.
+ * its own script for each language of spokenIn. English words come from the original, which spells them better,
+ * and longer stretches of English from `english`, an English model's reading of the same audio.
  */
-export function withOriginal(latin: string, originals: Record<string, string>, spoken: { languages: string[]; of: string[] }): string {
+export function withOriginal(latin: string, originals: Record<string, string>, spoken: { languages: string[]; of: string[] }, english = ''): string {
+  const heard = english.trim().split(/\s+/).filter(Boolean)
   const a = latin.trim().split(/\s+/).filter(Boolean)
   const read = Object.fromEntries(Object.entries(originals).map(([l, text]) => {
     const b = text.trim().split(/\s+/).filter(Boolean)
@@ -182,10 +205,13 @@ export function withOriginal(latin: string, originals: Record<string, string>, s
   // the first word lined up with it is its own; the ones after it had no word to go with
   const isNative = a.map((w, i) => !ENGLISH.has(bare(w)) && native(between(lang[i], i, i)[0] ?? ''))
   const out: string[] = []
+  /** the stretch of English being gathered */
+  let plain: string[] = []
+  const flush = () => { out.push(...inEnglish(plain, heard)); plain = [] }
   for (let i = 0; i < a.length;) {
     if (!isNative[i]) {
       const own = between(lang[i], i, i)
-      out.push(own.length === 1 && !native(own[0]) && alike(skeleton(own[0]), skeleton(a[i])) >= 0.5 ? own[0] : a[i])
+      plain.push(own.length === 1 && !native(own[0]) && alike(skeleton(own[0]), skeleton(a[i])) >= 0.5 ? own[0] : a[i])
       i++
       continue
     }
@@ -194,10 +220,13 @@ export function withOriginal(latin: string, originals: Record<string, string>, s
     // words with nothing lined up to them (a word the original leaves out) belong to the stretch before a change of language
     if (end + 1 < a.length && lang[end + 1] === lang[i] && !between(lang[i], end + 1, end + 1).length) while (end + 1 < a.length && lang[end + 1] === lang[i] && !between(lang[i], end + 1, end + 1).length) end++
     const said = a.slice(i, end + 1)
-    out.push(...said)
-    // not for an English word or two that Flex wrote in another script ("Bट" for "but")
-    if ((said.length > 3 && !!LANGUAGES[lang[i]]?.ends) || indicHits(said.map(bare)) > 0) out.push(`(${between(lang[i], i, end).join(' ')})`)
+    // not for an English word or two that Flex wrote in another script ("Bट" for "but"): they go with the English around them
+    if ((said.length > 3 && !!LANGUAGES[lang[i]]?.ends) || indicHits(said.map(bare)) > 0) {
+      flush()
+      out.push(...said, `(${between(lang[i], i, end).join(' ')})`)
+    } else plain.push(...said)
     i = end + 1
   }
+  flush()
   return out.join(' ')
 }
