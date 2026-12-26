@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { hasIndic, indicLanguage, sameWords, withApostrophes, withOriginal } from '../src/main/asr/indic'
+import { hasIndic, indicLanguage, sameWords, spokenIn, withApostrophes, withOriginal } from '../src/main/asr/indic'
+
+const inHindi = (latin: string, original: string) => withOriginal(latin, { hi: original }, spokenIn(latin))
 
 describe("India's languages in Latin letters", () => {
   it('tells a chunk with one in it from one all in English', () => {
@@ -20,13 +22,24 @@ describe("India's languages in Latin letters", () => {
     expect(sameWords('purushula sthanamlo satellite pampinchadam jarigindi', 'Push the stand low satellite pumping.')).toBe(false)
   })
   it('puts the original in brackets after its own stretch, not after the English around it', () => {
-    expect(withOriginal('the build is green since this morning aur hum kal subah release kar denge and then we write the changelog together', 'the build is green since this morning और हम कल सुबह release कर देंगे and then we write the changelog together'))
+    expect(inHindi('the build is green since this morning aur hum kal subah release kar denge and then we write the changelog together', 'the build is green since this morning और हम कल सुबह release कर देंगे and then we write the changelog together'))
       .toBe('the build is green since this morning aur hum kal subah release kar denge (और हम कल सुबह release कर देंगे) and then we write the changelog together')
   })
+  it('takes each half of a chunk from its own language when it changes from Hindi to Punjabi', () => {
+    const latin = 'Works in aur office main abhi yahan rukunga aur phir jaunga te ghar vich hi aapa kamm shuru kar dange'
+    const spoken = spokenIn(latin)
+    expect([...spoken.languages].sort()).toEqual(['hi', 'pa'])
+    expect(withOriginal(latin, { hi: 'Works in our office मैं अभी यहाँ रुकूँगा और फिर जाऊँगा तो घर में ही हम काम शुरू कर देंगे', pa: 'Works in our office ਮੈਂ ਹੁਣ ਇੱਥੇ ਰੁਕਾਂਗਾ ਅਤੇ ਫਿਰ ਜਾਵਾਂਗਾ ਤੇ ਘਰ ਵਿੱਚ ਹੀ ਆਪਾਂ ਕੰਮ ਸ਼ੁਰੂ ਕਰ ਦਾਂਗੇ' }, spoken))
+      .toBe('Works in our office main abhi yahan rukunga aur phir jaunga (मैं अभी यहाँ रुकूँगा और फिर जाऊँगा) te ghar vich hi aapa kamm shuru kar dange (ਤੇ ਘਰ ਵਿੱਚ ਹੀ ਆਪਾਂ ਕੰਮ ਸ਼ੁਰੂ ਕਰ ਦਾਂਗੇ)')
+  })
+  it('leaves a run of English out of the brackets though Flex wrote some of it in another script', () => {
+    expect(inHindi('wo aapke haath mein hai we may all get the same thing how we use them is up to you', 'वो आपके हाथ में है वी मे all get द same thing हाउ वी use them is up to you'))
+      .toBe('wo aapke haath mein hai (वो आपके हाथ में है) we may all get the same thing how we use them is up to you')
+  })
   it('gives no brackets to English that Flex wrote in another script, or to a line all in Latin letters', () => {
-    expect(withOriginal('But when we cook it', 'Bट when we cook it')).toBe('But when we cook it')
-    expect(withOriginal('there will be some differences', 'there विल बी some differences')).toBe('there will be some differences')
-    expect(withOriginal('all in English', 'all in English')).toBe('all in English')
+    expect(inHindi('But when we cook it', 'Bट when we cook it')).toBe('But when we cook it')
+    expect(inHindi('there will be some differences', 'there विल बी some differences')).toBe('there will be some differences')
+    expect(inHindi('all in English', 'all in English')).toBe('all in English')
   })
   it('puts apostrophes back', () => {
     expect(withApostrophes('it s fine, you ll see, we don t')).toBe("it's fine, you'll see, we don't")

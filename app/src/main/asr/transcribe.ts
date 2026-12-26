@@ -7,7 +7,7 @@ import { joinSaid, unspaced } from '../../shared/said'
 import { isPromptEcho, isSilenceGuess, isSubtitleCredit, withoutPromptLabel } from './hallucination'
 import { isPhantom, lineLevel } from './phantom'
 import { garbageSignal, garbageWatch, GARBAGE_MIN_CLEAR_MS, judgeable, parakeetCovers, parakeetPasses, parakeetSegments, shortAndUnsure, type ParakeetToken } from './parakeet'
-import { hasIndic, indicLanguage, sameWords, withApostrophes, withOriginal } from './indic'
+import { hasIndic, sameWords, spokenIn, withApostrophes, withOriginal } from './indic'
 import { codeOf, cohereFirst, engineFor, isTold, type Engine, type ToldEngine } from './routes'
 
 /** What a chunk turns into: lines on meeting time. The meeting and the speaker are added where they are saved. */
@@ -401,12 +401,17 @@ export function createTranscriber(o: Opts): Transcribe {
         }
         // the words themselves say which language it is; read again in its own script, which goes in brackets
         if (!opt?.partial) {
-          const heard = indicLanguage(latin, indic[c.track] ?? picked)
-          const code = heard === 'hi' && picked === 'ur' ? 'ur' : heard
-          if (hasIndic(latin)) indic[c.track] = code
+          const urdu = (l: string) => (l === 'hi' && picked === 'ur' ? 'ur' : l)
+          const heard = spokenIn(latin, indic[c.track] ?? picked)
+          const spoken = { languages: heard.languages.map(urdu), of: heard.of.map(urdu) }
+          if (hasIndic(latin)) indic[c.track] = spoken.languages[0]
           try {
-            const original = await t.read(c, code, undefined, { original: true })
-            if (original?.length) lines = [{ ...lines[0], text: withOriginal(latin, joinSaid(original.map((l) => l.text)), code), words: undefined }]
+            const originals: Record<string, string> = {}
+            for (const l of spoken.languages) {
+              const original = await t.read(c, l, undefined, { original: true })
+              if (original?.length) originals[l] = joinSaid(original.map((x) => x.text))
+            }
+            lines = [{ ...lines[0], text: withOriginal(latin, originals, spoken), words: undefined }]
           } catch (e) {
             o.signal?.throwIfAborted()
             console.warn(`ASR ${c.track}: Flex gave no original script for a chunk (${e instanceof Error ? e.message : String(e)})`)

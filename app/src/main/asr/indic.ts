@@ -11,12 +11,12 @@ const words = (s: string) => new Set(s.trim().split(/\s+/))
  * are English too (main, to, the, use, are, me, he).
  */
 const LANGUAGES: Record<string, { words: Set<string>; ends?: RegExp }> = {
-  hi: { words: words(`ka ke ko mein aur hain se tha thi thay liye kiya kya kyun kyunki hoon hun ye yeh vo woh wo yah vah karne karna karta karte karti karke
+  hi: { words: words(`ka ke ko mein aur hain se tha thi thay liye kiya kya kyun kyunki hoon ye yeh beech bolunga karunga jaunga taki dekho vo woh wo yah vah karne karna karta karte karti karke
     raha rahi rahe gaya gayi gaye bahut mujhe mera meri mere hum hume humko hamara hamari hamare aap aapko aapka aapke aapki aapne tum tumhara tera teri
     apna abhi phir agar lekin magar matlab kaise kaisa kahan yahan wahan jab tab theek thik accha achha yaar baat wala wali wale hoga hogi honge hota hoti hote
-    zyada thoda chahiye sakta sakte sakti dekho bolo suno unko unki unka unke uske uska uski inko iska iski iske isko usko karunga karenge jaise waise aisa aise
+    zyada thoda chahiye sakta sakte sakti dekho bolo suno unko unki unka unke uske uska uski inko iska iski iske isko usko karenge jaise waise aisa aise
     tabhi lagi laga lage tak saath jata jati jate diya deta dete kisi baad pehle bataya mujhko tumko batao`) },
-  pa: { words: words(`vich vichon wich di da de nu nun ate si naal layi ton han kita kiti kitta unhan ohna ohnan ohde ohdi ehna ehnan eh oh sanu saanu tusi tussi tuhada tuhanu
+  pa: { words: words(`vich vichon viche wich di da de nu nun ate te si aapa aapan jehra jehri jehre jiven jivein chalda chaldi chalde taan addha inj ethe othon laggi lagda lagdi naal layi ton han kita kiti kitta unhan ohna ohnan ohde ohdi ehna ehnan eh oh sanu saanu tusi tussi tuhada tuhanu
     assi asi mainu menu tenu tainu mera sada sadda sade kiven kivein hunda hundi hunde gall galla kujh kuj hor vi hega haiga hegi karda kardi karde kardeyan rahe reha rihe
     jaanda janda jandi jande odon hun ithe othe kithe changa changi vadh dasso karna chahida paaji puttar ji`) },
   gu: { words: words(`chhe che ane ni nu na tema teni teno tena hata hati hatu hoi hoy rite kari karva karvama karvanu thai thay thayu aave ave mate pan pachhi pachi shu
@@ -85,48 +85,119 @@ export function sameWords(latin: string, english: string): boolean {
   return row[b.length] / a.length > 0.5
 }
 
-const bare = (w: string) => w.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')
-const native = (w: string) => /\p{L}/u.test(w.replace(/\p{Script=Latin}/gu, ''))
-/** English words this many or fewer between two Indian stretches stay inside one pair of brackets */
+/**
+ * The languages in a reading in Latin letters: the main one, and another when a good part of the chunk is in it
+ * ("main beech mein bolunga te vich hi aapa Punjabi shuru kar dange"). Each word's is given, by its little words:
+ * a switch needs more than one word that only the other language has.
+ */
+export function spokenIn(text: string, fallback = 'hi'): { languages: string[]; of: string[] } {
+  const main = indicLanguage(text, fallback)
+  const said = text.trim().split(/\s+/).map(bare)
+  const only = (w: string, l: string, other: string) => (LANGUAGES[l]?.words.has(w) && !LANGUAGES[other]?.words.has(w) ? 1 : 0)
+  let best: { languages: string[]; of: string[]; cues: number } = { languages: [main], of: said.map(() => main), cues: 0 }
+  for (const other of INDIC_LANGUAGES) {
+    if (other === main || !LANGUAGES[main]) continue
+    const pair = [main, other]
+    const cue = said.map((w) => [only(w, main, other), only(w, other, main)])
+    // the likeliest language of each word, where changing language costs more than one stray word earns
+    let score = [0, 0]
+    const from: number[][] = []
+    for (const c of cue) {
+      const back = [0, 1].map((k) => (score[1 - k] - SWITCH > score[k] ? 1 - k : k))
+      score = back.map((b, k) => score[b] - (b === k ? 0 : SWITCH) + c[k])
+      from.push(back)
+    }
+    const path: number[] = []
+    for (let i = said.length - 1, k = score[1] > score[0] ? 1 : 0; i >= 0; k = from[i--][k]) path[i] = k
+    const cues = [0, 1].map((k) => cue.filter((c, i) => path[i] === k && c[k]).length)
+    if (cues[0] >= 2 && cues[1] >= 2 && cues[1] > best.cues) best = { languages: pair, of: path.map((k) => pair[k]), cues: cues[1] }
+  }
+  return { languages: best.languages, of: best.of }
+}
+const SWITCH = 1.5
+
+const bare = (w: string) => w.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]/gu, '')
+const native = (w: string) => /[\u0900-\u0dff]/.test(w)
+/** English little words that are no Indian language's in Latin letters: Flex writes them in its script now and then ("द" for "the") */
+const ENGLISH = words('the we how them they this that these those there your you will would may what when why with from for and of was were are be been it its my our his her not but because if')
+/** English words this many or fewer between two stretches in one Indian language stay inside one pair of brackets */
 const JOIN = 4
+
+/** the consonants of India's scripts in the order Unicode has them in every one of them (from ka, 0x15 into the block) */
+const CONSONANTS = 'kkggnccjjnttddnttddnnppbbmyrrlllvsssh'
+/** a word's consonants, roughly, the same from either script: "transcription", "vich" and "ਵਿੱਚ" */
+function skeleton(w: string): string {
+  let out = ''
+  for (const ch of bare(w).normalize('NFD')) {
+    const c = ch.codePointAt(0)!
+    if (c < 0x0900 || c > 0x0dff) { out += ch; continue }
+    const at = (c - 0x0900) % 0x80
+    if (at >= 0x15 && at <= 0x39) out += `${CONSONANTS[at - 0x15]}a`
+    else if (at === 0x02 || at === 0x70) out += 'n'
+  }
+  return out.replace(/sh/g, 's').replace(/ch+/g, 'C').replace(/c/g, 'k').replace(/C/g, 'c').replace(/ph|f/g, 'p').replace(/w/g, 'v').replace(/z/g, 'j').replace(/q/g, 'k').replace(/x/g, 'ks')
+    .replace(/([a-gi-z])h/g, (m, a: string) => (/[aeiou]/.test(a) ? m : a)).replace(/[aeiouy]/g, '').replace(/(.)\1+/g, '$1')
+}
+function alike(a: string, b: string): number {
+  if (!a && !b) return 0.6
+  let row = Array.from({ length: b.length + 1 }, (_, j) => j)
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i]
+    for (let j = 1; j <= b.length; j++) next.push(Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)))
+    row = next
+  }
+  return 1 - row[b.length] / Math.max(a.length, b.length)
+}
+
+/** which word of the reading in Latin letters each word of the original goes with (-1: before them all) */
+function lineUp(latin: string[], original: string[]): number[] {
+  const x = latin.map(skeleton), y = original.map(skeleton)
+  const worth = (i: number, j: number) => (bare(latin[i]) === bare(original[j]) ? 1 : alike(x[i], y[j]) - 0.4)
+  const s = Array.from({ length: x.length + 1 }, () => new Float64Array(y.length + 1))
+  for (let i = x.length - 1; i >= 0; i--) for (let j = y.length - 1; j >= 0; j--) s[i][j] = Math.max(s[i + 1][j], s[i][j + 1], s[i + 1][j + 1] + worth(i, j))
+  const at: number[] = []
+  let last = -1
+  for (let i = 0, j = 0; j < y.length;) {
+    if (i < x.length && worth(i, j) > 0 && s[i][j] === s[i + 1][j + 1] + worth(i, j)) { at[j++] = last = i++; continue }
+    if (i < x.length && s[i][j] === s[i + 1][j]) i++
+    else at[j++] = last
+  }
+  return at
+}
 
 /**
  * The reading in Latin letters, each stretch in an Indian language followed by its original in brackets:
- * "we can switch aur Hindi mein bolenge (और हिंदी में बोलेंगे) any time". The English words both readings share line them up.
+ * "the build is green aur hum kal release karenge (और हम कल release करेंगे) if it stays so". `originals` has a reading in
+ * its own script for each language of spokenIn. English words come from the original, which spells them better.
  */
-export function withOriginal(latin: string, original: string, language = 'hi'): string {
-  const a = latin.trim().split(/\s+/).filter(Boolean), b = original.trim().split(/\s+/).filter(Boolean)
-  if (!a.length || !b.some(native)) return latin.trim()
-  // the longest run of words in both, in order
-  const x = a.map(bare), y = b.map(bare)
-  const len = Array.from({ length: a.length + 1 }, () => new Uint16Array(b.length + 1))
-  for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--) len[i][j] = x[i] && x[i] === y[j] ? len[i + 1][j + 1] + 1 : Math.max(len[i + 1][j], len[i][j + 1])
-  /** stretches: the same in both, or not */
-  const parts: Array<{ same: boolean; a: string[]; b: string[] }> = []
-  const add = (same: boolean, p?: string, q?: string) => {
-    let last = parts.at(-1)
-    if (!last || last.same !== same) parts.push(last = { same, a: [], b: [] })
-    if (p !== undefined) last.a.push(p)
-    if (q !== undefined) last.b.push(q)
-  }
-  for (let i = 0, j = 0; i < a.length || j < b.length;) {
-    if (i < a.length && j < b.length && x[i] && x[i] === y[j]) add(true, a[i++], b[j++])
-    else if (j >= b.length || (i < a.length && len[i + 1][j] >= len[i][j + 1])) add(false, a[i++])
-    else add(false, undefined, b[j++])
-  }
-  // a stretch gets its original when that is in another script, and is not an English word or two Flex wrote that way ("Bट" for "but")
-  const indic = (p: { same: boolean; a: string[]; b: string[] }) => !p.same && p.b.some(native) && ((p.a.length > 3 && !!LANGUAGES[language]?.ends) || indicHits(p.a.map(bare)) > 0)
+export function withOriginal(latin: string, originals: Record<string, string>, spoken: { languages: string[]; of: string[] }): string {
+  const a = latin.trim().split(/\s+/).filter(Boolean)
+  const read = Object.fromEntries(Object.entries(originals).map(([l, text]) => {
+    const b = text.trim().split(/\s+/).filter(Boolean)
+    return [l, { b, at: lineUp(a, b) }]
+  }))
+  /** the original's words that go with the latin words from..to */
+  const between = (l: string, from: number, to: number) => (read[l] ? read[l].b.filter((_, j) => { const i = Math.max(0, read[l].at[j]); return i >= from && i <= to }) : [])
+  const lang = a.map((_, i) => spoken.of[i] ?? spoken.languages[0])
+  // the first word lined up with it is its own; the ones after it had no word to go with
+  const isNative = a.map((w, i) => !ENGLISH.has(bare(w)) && native(between(lang[i], i, i)[0] ?? ''))
   const out: string[] = []
-  for (let i = 0; i < parts.length; i++) {
-    if (!indic(parts[i])) { out.push(...parts[i].a); continue }
-    let end = i
-    for (let k = i + 1, between = 0; k < parts.length; k++) {
-      if (indic(parts[k])) { end = k; between = 0; continue }
-      if ((between += parts[k].a.length) > JOIN) break
+  for (let i = 0; i < a.length;) {
+    if (!isNative[i]) {
+      const own = between(lang[i], i, i)
+      out.push(own.length === 1 && !native(own[0]) && alike(skeleton(own[0]), skeleton(a[i])) >= 0.5 ? own[0] : a[i])
+      i++
+      continue
     }
-    const run = parts.slice(i, end + 1)
-    out.push(...run.flatMap((p) => p.a), `(${run.flatMap((p) => p.b).join(' ')})`)
-    i = end
+    let end = i
+    for (let k = i + 1; k < a.length && lang[k] === lang[i] && k - end <= JOIN + 1; k++) if (isNative[k]) end = k
+    // words with nothing lined up to them (a word the original leaves out) belong to the stretch before a change of language
+    if (end + 1 < a.length && lang[end + 1] === lang[i] && !between(lang[i], end + 1, end + 1).length) while (end + 1 < a.length && lang[end + 1] === lang[i] && !between(lang[i], end + 1, end + 1).length) end++
+    const said = a.slice(i, end + 1)
+    out.push(...said)
+    // not for an English word or two that Flex wrote in another script ("Bट" for "but")
+    if ((said.length > 3 && !!LANGUAGES[lang[i]]?.ends) || indicHits(said.map(bare)) > 0) out.push(`(${between(lang[i], i, end).join(' ')})`)
+    i = end + 1
   }
   return out.join(' ')
 }
