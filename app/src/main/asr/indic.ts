@@ -17,8 +17,10 @@ const LANGUAGES: Record<string, { words: Set<string>; ends?: RegExp }> = {
     zyada thoda chahiye sakta sakte sakti dekho bolo suno unko unki unka unke uske uska uski inko iska iski iske isko usko karenge jaise waise aisa aise
     tabhi lagi laga lage tak saath jata jati jate diya deta dete kisi baad pehle bataya mujhko tumko batao`) },
   pa: { words: words(`vich vichon viche wich di da de nu nun ate te si aapa aapan jehra jehri jehre jiven jivein chalda chaldi chalde taan addha inj ethe othon laggi lagda lagdi naal layi ton han kita kiti kitta unhan ohna ohnan ohde ohdi ehna ehnan eh oh sanu saanu tusi tussi tuhada tuhanu
-    assi asi mainu menu tenu tainu mera sada sadda sade kiven kivein hunda hundi hunde gall galla kujh kuj hor vi hega haiga hegi karda kardi karde kardeyan rahe reha rihe
-    jaanda janda jandi jande odon hun ithe othe kithe changa changi vadh dasso karna chahida paaji puttar ji`) },
+    assi asi mainu menu tenu tainu sada sadda sade kiven kivein hunda hundi hunde gall galla kujh kuj hor vi hega haiga hegi karda kardi karde kardeyan rahe reha rihe
+    jaanda janda jandi jande odon hun ithe othe kithe changa changi vadh dasso karna chahida chahidi paaji puttar ji
+    ch kade kadey gallan gallaan jandiyan hundiyan kardiyan jadon jithe sakda sakde sakdi ditta ditti lokan painda paindi painde aunda aundi aunde dinda dindi dinde milda mildi milde tuhadi tuhade
+    kiddan jinhan ohnu ehnu vekho vekhna dassna ajj methon tethon vaste vangu munda kudi`) },
   gu: { words: words(`chhe che ane ni nu na tema teni teno tena hata hati hatu hoi hoy rite kari karva karvama karvanu thai thay thayu aave ave mate pan pachhi pachi shu
     chu chhu chho tame ame hu maru tamaru amaru kem nathi pase sathe ema athva jo kharu saru`) },
   mr: { words: words(`aahe ahe aahet ahet aani ani madhye saathi sathi cha chi che cya chya tar pan mhanje mhanun nahit navhte nahote hote hoti hota kele keli kela tyancha tyanchi tyachi tyacha
@@ -34,7 +36,7 @@ const LANGUAGES: Record<string, { words: Set<string>; ends?: RegExp }> = {
   ml: { words: words(`oru valare tammilulla ee aa chila enna ennu aanu anu alla illa undu und njan ningal nammal avar athu ithu ivide avide pakshe entha enthu engane venam mathi ippol appol polum
     koodi ulla nilayil`), ends: /(unnu|unna|ulla|yude|inte|ude|ikku|aanu|anam|athu|ilum|aayi|kalude|kal|kalil|ittu|umaayi|ttund|ppetta|yil)$/ },
 }
-const SHARED = words(`hai nahi nahin bhi toh ek ki ne ho par kar koi kuch kal aaj ab haan sab jo log bhai pata lena dena namaste shukriya apne apni sau hazaar samay`)
+const SHARED = words(`hai na nahi nahin bhi toh ek ki ne ho par kar koi kuch kal aaj ab haan sab jo log bhai pata lena dena namaste shukriya apne apni sau hazaar samay`)
 /** Dravidian endings count only on words this long: shorter ones are English too often */
 const LONG = 7
 
@@ -60,7 +62,7 @@ export function indicLanguage(text: string, fallback = 'hi'): string {
   let best = fallback, most = 0
   for (const l of [fallback, ...INDIC_LANGUAGES.filter((x) => x !== fallback)]) {
     const { words: own, ends } = LANGUAGES[l] ?? { words: new Set<string>() }
-    const n = said.reduce((sum, w) => sum + (own.has(w) ? 1 : long(w) && ends?.test(w) ? 0.8 : 0), 0)
+    const n = said.reduce((sum, w) => sum + (SHARED.has(w) ? 0 : own.has(w) ? 1 : long(w) && ends?.test(w) ? 0.8 : 0), 0)
     if (n > most) { best = l; most = n }
   }
   return best
@@ -93,7 +95,7 @@ export function sameWords(latin: string, english: string): boolean {
 export function spokenIn(text: string, fallback = 'hi'): { languages: string[]; of: string[] } {
   const main = indicLanguage(text, fallback)
   const said = text.trim().split(/\s+/).map(bare)
-  const only = (w: string, l: string, other: string) => (LANGUAGES[l]?.words.has(w) && !LANGUAGES[other]?.words.has(w) ? 1 : 0)
+  const only = (w: string, l: string, other: string) => (!SHARED.has(w) && LANGUAGES[l]?.words.has(w) && !LANGUAGES[other]?.words.has(w) ? 1 : 0)
   let best: { languages: string[]; of: string[]; cues: number } = { languages: [main], of: said.map(() => main), cues: 0 }
   for (const other of INDIC_LANGUAGES) {
     if (other === main || !LANGUAGES[main]) continue
@@ -109,6 +111,8 @@ export function spokenIn(text: string, fallback = 'hi'): { languages: string[]; 
     }
     const path: number[] = []
     for (let i = said.length - 1, k = score[1] > score[0] ? 1 : 0; i >= 0; k = from[i--][k]) path[i] = k
+    // a word either could have stays with the ones before it: "mera bahut saara"
+    path.forEach((k, i) => { if (i && k !== path[i - 1] && !cue[i][k]) path[i] = path[i - 1] })
     const cues = [0, 1].map((k) => cue.filter((c, i) => path[i] === k && c[k]).length)
     if (cues[0] >= 2 && cues[1] >= 2 && cues[1] > best.cues) best = { languages: pair, of: path.map((k) => pair[k]), cues: cues[1] }
   }

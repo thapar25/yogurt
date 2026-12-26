@@ -45,6 +45,12 @@ describe("India's languages in Latin letters", () => {
     expect(withOriginal(africa, { hi: 'I find it fascinating that Africa का जो big five है typically like India has all of them' }, spokenIn(africa), 'I find it fascinating that Africa is a big five typically. Like, India has all of them.'))
       .toBe('I find it fascinating that Africa ka jo big five hai (का जो big five है) typically. Like, India has all of them.')
   })
+  it('knows a short sentence in Punjabi after a few words of Hindi', () => {
+    const latin = 'mera bahut saara kaam is done in English and then I switch te kade kade office ch vi eh gallan hundiyan ne'
+    const { languages, of } = spokenIn(latin)
+    expect([...languages].sort()).toEqual(['hi', 'pa'])
+    expect([of[0], of.at(-1)]).toEqual(['hi', 'pa'])
+  })
   it('gives no brackets to English that Flex wrote in another script, or to a line all in Latin letters', () => {
     expect(inHindi('But when we cook it', 'Bट when we cook it')).toBe('But when we cook it')
     expect(inHindi('there will be some differences', 'there विल बी some differences')).toBe('there will be some differences')
