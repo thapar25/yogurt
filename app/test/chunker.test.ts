@@ -41,6 +41,16 @@ describe('chunker', () => {
     expect(out.map(x => [x.track, x.startMs, secs(x)])).toEqual([['me', 0, 1], ['me', 1050, 1], ['them', 0, 2]])
   })
 
+  it('ends a chunk where the recording was resumed, on both tracks, and loses no audio', () => {
+    for (const track of ['me', 'them'] as const) {
+      const out: Chunk[] = []
+      const c = chunker((x) => out.push(x), undefined, [2050])
+      feed(c.push, track, tone(4))
+      c.flush()
+      expect(out.map((x) => x.startMs)).toEqual([0, 2100])
+      expect(out.reduce((n, x) => n + secs(x), 0)).toBeCloseTo(4)
+    }
+  })
   it('drops leading silence and starts the chunk where the voice starts', () => {
     const out = run(cat(quiet(2), tone(1.5)))
     expect(out).toHaveLength(1)

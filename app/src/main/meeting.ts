@@ -149,7 +149,9 @@ export function resumeMeeting(id: string, append: { part: number; startMs: numbe
   const previous = store.meeting(id)
   if (!previous || (previous.state !== 'stopped' && previous.state !== 'done')) return undefined
   const now = Date.now(), capturedMs = previous.durationMs ?? append.startMs
-  const patch = { state: 'recording' as const, endedAt: null, ...recordingMode(previous) }
+  // rounded down: a line said right at the start of this part comes after it
+  const at = Math.floor(append.startMs), before = previous.resumedAt ?? []
+  const patch = { state: 'recording' as const, endedAt: null, ...recordingMode(previous), ...(at > 0 && !before.includes(at) ? { resumedAt: [...before, at] } : {}) }
   const m = { ...previous, ...patch }
   store.updateMeeting(id, patch)
   active = m

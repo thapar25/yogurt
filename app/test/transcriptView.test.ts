@@ -62,6 +62,11 @@ describe('bubbles', () => {
     const lines = [l('me', 0, null, 2000), l('me', 2400, null, 4000), l('me', 7000, null, 9000), l('me', 9200)]
     expect(bubbles(lines).map((b) => b.map((x) => x.startMs))).toEqual([[0, 2400], [7000, 9200]])
   })
+  it('starts a new one where the recording was resumed, however close the lines are', () => {
+    const lines = [l('me', 0, null, 2000), l('me', 2200, null, 4000), l('me', 4300, null, 6000), l('me', 6200)]
+    expect(bubbles(lines).map((b) => b.length)).toEqual([4])
+    expect(bubbles(lines, [4100, 6200]).map((b) => b.map((x) => x.startMs))).toEqual([[0, 2200], [4300], [6200]])
+  })
   it('has nothing for no lines', () => expect(bubbles([])).toEqual([]))
 })
 

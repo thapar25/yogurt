@@ -157,7 +157,7 @@ describe('meeting lifecycle', () => {
       clock.mockReturnValue(110_000); stopMeeting(m.id)
       clock.mockReturnValue(10_000_000)
       const resumed = resumeMeeting(m.id, { part: 1, startMs: 10_000 })!
-      expect(resumed).toMatchObject({ id: m.id, startedAt: 100_000, endedAt: null, state: 'recording' })
+      expect(resumed).toMatchObject({ id: m.id, startedAt: 100_000, endedAt: null, state: 'recording', resumedAt: [10_000] })
       expect(store.notes(m.id)).toMatchObject({ mine: 'Manual notes stay.', enhanced: 'Prior summary.' })
       expect(store.segments(m.id)[0]).toMatchObject({ text: 'Prior words.', speaker: 'Ann' })
       expect(starts.mock.calls[1][0]).toMatchObject({ resume: { part: 1, startMs: 10_000, startedAt: 10_000_000, capturedMs: 10_000 } })
@@ -166,6 +166,8 @@ describe('meeting lifecycle', () => {
       clock.mockReturnValue(10_110_000); stopMeeting(m.id)
       expect(store.meeting(m.id)).toMatchObject({ startedAt: 100_000, endedAt: 10_110_000, durationMs: 20_000, state: 'stopped' })
       expect(resumeMeeting(m.id, { part: 0, startMs: 0 })).toBeUndefined()
+      resumeMeeting(m.id, { part: 1, startMs: 20_000.6 }); stopMeeting(m.id)
+      expect(store.meeting(m.id)?.resumedAt).toEqual([10_000, 20_000])
     } finally { off(); clock.mockRestore() }
   })
 

@@ -30,6 +30,8 @@ export function createPipeline(p: {
   emit: (seg: Out) => void
   /** a quick reading of a chunk still being spoken (text empty when it is over); none: no partials are asked for */
   emitPartial?: (part: TranscriptPartial) => void
+  /** where the recording was resumed, on meeting time: no line runs across */
+  resumedAt?: number[]
   holdMs?: number
   extraWaitMs?: number
   maxQueuedMs?: number
@@ -215,7 +217,7 @@ export function createPipeline(p: {
       .catch((e) => console.warn(`a quick reading of a ${t} chunk failed`, e))
       .finally(() => { lastPartialMs = Date.now() - t0; running[t] = false; pump(t) })
   }
-  const cut = chunker(queue, p.emitPartial ? partial : undefined)
+  const cut = chunker(queue, p.emitPartial ? partial : undefined, p.resumedAt)
   // their voice taken off the mic before it is cut into chunks; the echo detector above hears the mic as recorded
   const aec = createEchoCancel({ make: p.cancelEcho ?? aec3, offsetMs: () => echo.offsetMs(), out: (track, ms, samples) => {
     if (track === 'me' && p.cleanMic) { try { p.cleanMic(ms, samples) } catch (e) { console.error('keeping the mic without echo failed', e) } }

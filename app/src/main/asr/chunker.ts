@@ -4,6 +4,7 @@ import type { Track } from '../capture'
  * Cuts each track's audio into pieces of speech for the transcriber.
  * Whisper drops lines on long audio, so it only ever gets short pieces cut at pauses.
  * A chunk ends at 1 s of silence, or at 15 s, cut at the quietest 100 ms in its last 2 s.
+ * Where a recording was resumed (resumedAt) it ends too: the two sides of a stop are not one sentence.
  * While someone keeps talking, the open chunk so far goes out as a partial every 0.8 s (shown at once, never saved).
  */
 export type Chunk = {
@@ -89,7 +90,7 @@ export function hasVoice(samples: Float32Array, history: number[]) {
 }
 
 /** onPartial: the open chunk so far, from its start */
-export function chunker(onChunk: (c: Chunk) => void, onPartial?: (c: Chunk) => void) {
+export function chunker(onChunk: (c: Chunk) => void, onPartial?: (c: Chunk) => void, resumedAt: number[] = []) {
   const tracks: Record<Track, State> = {
     me: { next: null, rest: new Float32Array(0), open: null, winStart: 0, history: [] },
     them: { next: null, rest: new Float32Array(0), open: null, winStart: 0, history: [] },
@@ -111,7 +112,8 @@ export function chunker(onChunk: (c: Chunk) => void, onPartial?: (c: Chunk) => v
   }
 
   const addWindow = (track: Track, st: State, w: Win) => {
-    const voiced = w.voiced
+    const voiced = w.voiced, open = st.open
+    if (open && resumedAt.some((ms) => open.startMs < ms && ms <= st.winStart)) close(track, st)
     if (!st.open) {
       if (voiced) st.open = { startMs: st.winStart, wins: [w] }
       st.winStart += 100

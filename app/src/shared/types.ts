@@ -663,6 +663,8 @@ export type WidgetView = {
   kind: 'recording' | 'captured'
   paused?: true
   meetingId: string
+  /** where the recording was resumed, on meeting time */
+  resumedAt?: number[]
   title: string
   /** time recorded as of `at` (main's clock); the page counts on from there while recording */
   elapsedMs: number

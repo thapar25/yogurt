@@ -186,8 +186,8 @@ const Row = memo(function Row({ line: l, focused, name, playing, playable, focus
  * The meeting's transcript: each turn carries who said it, following new lines
  * while it records; after the meeting a line plays from that moment, and the player sits at the bottom. The header searches it.
  */
-export function Transcript({ id, notice, processing=false, replacing=false, recording, inline = false, active = true, onClose, focus, toolbar, scroll, floating }: {
-  id: string; notice?: TranscriptNotice; processing?:boolean; replacing?:boolean; recording: boolean; inline?: boolean; active?: boolean; toolbar?: HTMLElement | null; onClose?: () => void
+export function Transcript({ id, notice, processing=false, replacing=false, recording, resumedAt, inline = false, active = true, onClose, focus, toolbar, scroll, floating }: {
+  id: string; notice?: TranscriptNotice; processing?:boolean; replacing?:boolean; recording: boolean; /** where the recording was resumed */ resumedAt?: number[]; inline?: boolean; active?: boolean; toolbar?: HTMLElement | null; onClose?: () => void
   scroll?: RefObject<HTMLElement | null>; floating?: HTMLElement | null
   /** a line to show and mark (an answer's source): ms into the meeting; seq: each time it is asked for */
   focus?: { ms: number; match?: string; seq: number }
@@ -487,7 +487,7 @@ export function Transcript({ id, notice, processing=false, replacing=false, reco
                   <span data-testid="transcript-who" data-color={color} data-folder-color={color === undefined ? undefined : SPEAKER_COLORS[color]} className={`line-who font-medium ${me ? '' : 'text-muted'} ${named ? 'name-in' : 'invisible'}`}>{who(first)}</span>
                   <time className="turn-time tabular-nums text-muted">{clock(first.startMs)}</time>
                 </p>
-                {bubbles(turn).map((b, i, groups) => (
+                {bubbles(turn, resumedAt).map((b, i, groups) => (
                   <p key={transcriptRowKey(first.track, groups[i - 1]?.at(-1))} data-testid="transcript-bubble" data-track={first.track} dir="auto" className={`bubble ${me ? 'bubble-me' : 'bubble-them'}`}>
                     {b.map((x, i) => {
                       if ('live' in x) return <Fragment key="live">{i > 0 && ' '}<LiveWords said={x.live} /></Fragment>

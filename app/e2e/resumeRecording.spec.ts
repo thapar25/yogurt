@@ -183,6 +183,12 @@ test('a finished note resumes after reopening, preserves original data, confirms
     const next = await page.evaluate(async (id) => ({ meeting: await window.yogurt.meetings.get(id), notes: await window.yogurt.notes.get(id), transcript: await window.yogurt.transcript.get(id) }), id)
     expect(next.meeting).toMatchObject({ id, startedAt: prior.meeting!.startedAt, title: prior.meeting!.title })
     expect(next.meeting!.durationMs).toBeGreaterThan(0)
+    // the resumed part never continues a bubble from before it
+    const [resumedAt] = next.meeting!.resumedAt!
+    await page.getByTestId('note-transcript-toggle').click()
+    const bubbles = await page.getByTestId('transcript-bubble').evaluateAll(all => all.map(b => [...b.querySelectorAll<HTMLElement>('[data-testid="transcript-line"]')].map(l => Number(l.dataset.start))))
+    expect(bubbles.flat().some(ms => ms >= resumedAt)).toBe(true)
+    for (const starts of bubbles) expect(new Set(starts.map(ms => ms >= resumedAt)).size).toBe(1)
     expect(next.notes.mine).toContain('Add this resumed decision.')
     expect(next.transcript.length).toBeGreaterThan(prior.transcript.length)
     for (const line of prior.transcript) expect(next.transcript.find((v) => v.id === line.id)).toEqual(line)

@@ -563,7 +563,7 @@ export function hookTranscription(p: {
       abort, cleanMic, aborted: () => signal.aborted,
       complete: () => !!transcribe && !pendingBefore && !saveFailed && !warned.has('transcribe-failed') && !s.failed && !signal.aborted && !s.pipeline?.paused() && !Object.keys(s.pipeline?.gaps() ?? {}).length,
       replacement: !!options?.save, later, liveEngine: !later && !!transcribe, store: p.store, refresh: p.refresh, speech: later ? null : speechLocaleFor(id), priorLines: new Set(p.store.segments?.(id).map((s) => s.id) ?? []),
-      pipeline: transcribe ? createPipeline({ meetingId: id, transcribe, save: (segs) => {
+      pipeline: transcribe ? createPipeline({ meetingId: id, transcribe, resumedAt: p.store.meeting?.(id)?.resumedAt, save: (segs) => {
         try { if(options?.save) options.save(segs); else p.store.addSegments(segs) } catch (e) { saveFailed = true; throw e }
         if (segs.some(s => s.hidden)) p.refresh?.(id)
       }, emit: options?.save ? () => {} : seg => {

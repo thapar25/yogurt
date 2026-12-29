@@ -136,7 +136,7 @@ function Recording({ view, time, layout }: RecordingProps) {
         <p data-testid="widget-note" data-tone={note.tone}><TriangleAlert data-testid="widget-warning" size={14} aria-hidden="true" />{note.text}</p>
         {permission && <button className="workspace-button widget-settings" onClick={() => { void window.yogurt.permissions.open(permission) }}>{t('Open Settings')}</button>}
       </div>}
-      {liveTranscript && <PreviewTranscript meetingId={view.meetingId} open={hover.open} />}
+      {liveTranscript && <PreviewTranscript meetingId={view.meetingId} resumedAt={view.resumedAt} open={hover.open} />}
     </div>}
   </RecordingPill></ActionTooltip>
 }
@@ -190,7 +190,7 @@ export function RecordingNotch({ view, time, layout: given }: RecordingProps) {
     }}>
       {showStatus && <p className="notch-status" dir="auto" title={detail}>{detail}</p>}
       {live && <div data-testid="widget-preview" className="widget-preview" dir="ltr" role="region" aria-label={t('Transcript')} inert={!hover.open} aria-hidden={!hover.open}>
-        <PreviewTranscript meetingId={view.meetingId} open={hover.open} notch onHeight={setTranscriptHeight} />
+        <PreviewTranscript meetingId={view.meetingId} resumedAt={view.resumedAt} open={hover.open} notch onHeight={setTranscriptHeight} />
       </div>}
     </div>}
   </section>
@@ -202,7 +202,7 @@ export function RecordingNotch({ view, time, layout: given }: RecordingProps) {
 
 const RECENT_LINES = 80
 
-function PreviewTranscript({ meetingId, open, notch = false, onHeight }: { meetingId: string; open: boolean; notch?: boolean; onHeight?: (height: number) => void }) {
+function PreviewTranscript({ meetingId, resumedAt, open, notch = false, onHeight }: { meetingId: string; resumedAt?: number[]; open: boolean; notch?: boolean; onHeight?: (height: number) => void }) {
   const [lines, setLines] = useState<Array<Omit<Segment, 'id'>>>([])
   const [parts, setParts] = useState<Record<string, TranscriptPartial>>({})
   const [loaded, setLoaded] = useState(false)
@@ -304,7 +304,7 @@ function PreviewTranscript({ meetingId, open, notch = false, onHeight }: { meeti
         const color = me || !('speakerColor' in first) ? undefined : first.speakerColor
         return <div key={transcriptRowKey(first.track, grouped[i - 1]?.at(-1))} className="widget-preview-turn" data-me={me}>
           <span className="widget-preview-speaker" data-color={color} data-folder-color={color === undefined ? undefined : SPEAKER_COLORS[color]} dir="auto">{who}</span>
-          {bubbles(turn).map((group, i, groups) => <p key={transcriptRowKey(first.track, groups[i - 1]?.at(-1))} data-testid="widget-preview-bubble" className="widget-preview-bubble" dir="auto">
+          {bubbles(turn, resumedAt).map((group, i, groups) => <p key={transcriptRowKey(first.track, groups[i - 1]?.at(-1))} data-testid="widget-preview-bubble" className="widget-preview-bubble" dir="auto">
             {group.map((line, i) => <Fragment key={`${line.track}:${line.startMs}`}>{i > 0 && ' '}{'live' in line ? <LiveWords said={line.live} /> : line.text}</Fragment>)}
           </p>)}
         </div>

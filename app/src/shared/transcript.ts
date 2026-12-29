@@ -59,12 +59,16 @@ export function lineAt(lines: Array<{ startMs: number }>, ms: number): number {
 /** a pause this long between lines of one voice starts a new bubble, like a new thought */
 export const BUBBLE_GAP_MS = 1500
 
-/** The lines of one turn, grouped into bubbles: lines said without a real pause between them share one */
-export function bubbles<L extends Said>(lines: L[]): L[][] {
+/**
+ * The lines of one turn, grouped into bubbles: lines said without a real pause between them share one. Meeting time leaves
+ * out how long a recording was stopped, so where it was resumed (resumedAt) starts a new bubble however close the lines are.
+ */
+export function bubbles<L extends Said>(lines: L[], resumedAt: number[] = []): L[][] {
   const out: L[][] = []
   for (const l of lines) {
     const b = out[out.length - 1], prev = b?.[b.length - 1]
-    if (prev && l.startMs - prev.endMs < BUBBLE_GAP_MS) b.push(l)
+    const resumed = prev && resumedAt.some((ms) => prev.startMs < ms && ms <= l.startMs)
+    if (prev && !resumed && l.startMs - prev.endMs < BUBBLE_GAP_MS) b.push(l)
     else out.push([l])
   }
   return out
