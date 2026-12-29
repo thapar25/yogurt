@@ -526,6 +526,8 @@
   "Move to Trash": "Flytt til papirkurven",
   "Writes down what you say.": "Skriver ned det du sier.",
   "Writes down what other participants say.": "Skriver ned det de andre deltakerne sier.",
+  "Record automatically": "Ta opp automatisk",
+  "Records every call without asking. Tell the others they’re being recorded.": "Tar opp alle samtaler uten å spørre. Si fra til de andre at de blir tatt opp.",
   "Asks you to record when a call starts.": "Tilbyr opptak når en samtale starter.",
   "Adds speaker names to your transcript.": "Setter navn på talerne i transkripsjonen.",
   "Untitled meeting": "Møte uten tittel",

@@ -526,6 +526,8 @@
   "Move to Trash": "Μετακίνηση στον Κάδο",
   "Writes down what you say.": "Γράφει όσα λέτε.",
   "Writes down what other participants say.": "Γράφει όσα λένε οι άλλοι συμμετέχοντες.",
+  "Record automatically": "Αυτόματη εγγραφή",
+  "Records every call without asking. Tell the others they’re being recorded.": "Εγγράφει κάθε κλήση χωρίς ερώτηση. Ενημερώστε τους άλλους ότι εγγράφονται.",
   "Asks you to record when a call starts.": "Προτείνει εγγραφή όταν καλείτε.",
   "Adds speaker names to your transcript.": "Προσθέτει ονόματα ομιλητών στη μεταγραφή.",
   "Untitled meeting": "Συνάντηση χωρίς τίτλο",

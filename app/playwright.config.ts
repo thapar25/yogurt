@@ -9,6 +9,8 @@ if (existsSync(join(homedir(), '.yogurt-no-local-e2e'))) {
 
 // Yogurt runs hidden during tests so it never pops up or takes focus; YOGURT_BACKGROUND=0 to watch
 process.env.YOGURT_BACKGROUND ??= '1'
+// a call is asked about, as most tests expect; recording it automatically has its own (autoRecord.spec.ts)
+process.env.YOGURT_MEETING_REMINDERS ??= 'on-call'
 // tests read the English text, whatever this computer's language
 process.env.YOGURT_SYSTEM_LANGUAGES ??= 'en-US'
 // Runs happen where it's about midday, so none crosses midnight: the fake standup "in five minutes" stays today, and

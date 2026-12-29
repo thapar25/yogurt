@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path'
 import { isLocale } from '../shared/i18n'
 import { spokenOf, type Spoken } from '../shared/spoken'
 import { isRecordingIndicator, type RecordingIndicator, type TranscriptionTiming, type SummaryTiming } from '../shared/types'
-import type { MeetingReminders } from '../shared/preCall'
+import { isMeetingReminders, type MeetingReminders } from '../shared/preCall'
 
 /** theme: light or dark regardless of the system; follows the system when left out. language: the interface's, the computer's when left out */
 export type Settings = { theme?: 'light' | 'dark'; language?: string; /** what the person is called in their meetings; their Mac's full name when left out */ myName?: string
@@ -140,9 +140,10 @@ export const summaryLanguageSetting = (s: Settings): string => isLocale(s.summar
 
 /** "Stop recording when the call ends": on by default */
 export const stopsWhenCallEnds = (s: Settings): boolean => s.stopWhenCallEnds !== false
+/** Until something is picked: calls are recorded automatically (YOGURT_MEETING_REMINDERS: another default, for the tests of asking) */
+const defaultReminders = (): MeetingReminders => isMeetingReminders(process.env.YOGURT_MEETING_REMINDERS) ? process.env.YOGURT_MEETING_REMINDERS : 'automatic'
 export const meetingRemindersSetting = (s: Settings): MeetingReminders =>
-  s.meetingReminders === 'off' || s.meetingReminders === 'on-call' || s.meetingReminders === 'before-calendar'
-    ? s.meetingReminders : s.detectMeetingsAutomatically === false ? 'off' : 'on-call'
+  isMeetingReminders(s.meetingReminders) ? s.meetingReminders : s.detectMeetingsAutomatically === false ? 'off' : defaultReminders()
 export const detectsMeetings = (s: Settings): boolean => meetingRemindersSetting(s) !== 'off'
 export const includesRecordingCredit = (s: Settings): boolean => s.includeRecordingCredit !== false
 /** "Tell speakers apart", in Settings → General: on when stored on. A new profile starts with it on

@@ -526,6 +526,8 @@
   "Move to Trash": "ট্র্যাশে সরান",
   "Writes down what you say.": "আপনি যা বলেন তা লিখে রাখে।",
   "Writes down what other participants say.": "অন্য অংশগ্রহণকারীরা যা বলেন তা লিখে রাখে।",
+  "Record automatically": "স্বয়ংক্রিয়ভাবে রেকর্ড করুন",
+  "Records every call without asking. Tell the others they’re being recorded.": "জিজ্ঞাসা না করেই প্রতিটি কল রেকর্ড করে। অন্যদের জানান যে তাঁদের রেকর্ড করা হচ্ছে।",
   "Asks you to record when a call starts.": "কল শুরু হলে রেকর্ড করতে বলে।",
   "Adds speaker names to your transcript.": "ট্রান্সক্রিপ্টে বক্তাদের নাম যোগ করে।",
   "Untitled meeting": "শিরোনামহীন মিটিং",

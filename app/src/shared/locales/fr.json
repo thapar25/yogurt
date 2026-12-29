@@ -535,6 +535,8 @@
   "Move to Trash": "Déplacer vers la corbeille",
   "Writes down what you say.": "Note ce que vous dites.",
   "Writes down what other participants say.": "Note ce que disent les autres participants.",
+  "Record automatically": "Enregistrer automatiquement",
+  "Records every call without asking. Tell the others they’re being recorded.": "Enregistre chaque appel sans demander. Prévenez les autres qu’ils sont enregistrés.",
   "Asks you to record when a call starts.": "Propose un enregistrement dès l’appel.",
   "Adds speaker names to your transcript.": "Nomme les intervenants dans la transcription.",
   "Untitled meeting": "Réunion sans titre",

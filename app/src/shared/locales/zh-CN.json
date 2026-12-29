@@ -499,6 +499,8 @@
   "Move to Trash": "移到废纸篓",
   "Writes down what you say.": "记下你说的话。",
   "Writes down what other participants say.": "记下其他参会者说的话。",
+  "Record automatically": "自动录音",
+  "Records every call without asking. Tell the others they’re being recorded.": "不询问即录制每次通话。请告知其他人正在录音。",
   "Asks you to record when a call starts.": "通话开始时提示你录音。",
   "Adds speaker names to your transcript.": "在文字记录中标注发言人的姓名。",
   "Untitled meeting": "未命名会议",

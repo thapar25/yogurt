@@ -44,7 +44,7 @@ import { ensureDesktopEntry } from './linuxDesktopEntry'
 import { linkInArgs, linkRoute, registersLinks } from './meetingLink'
 import { logToFile, watchMainThread } from './log'
 import { beginReminderOnboarding, meetingRemindersSetting, detectsMeetings, includesRecordingCredit, tellsSpeakersApart, loadSettings, localeOf, keepsRecording, recordingReminderOn, spokenSetting, stopsWhenCallEnds, updateSettings, migrateVisibility, visibilityOf, summaryLanguageSetting } from './settings'
-import { CALL_GONE_MS, callOnMic, micPids, useCallApps, watchEveryMs, type MicApp } from './detect'
+import { CALL_GONE_MS, callOnMic, micPids, useCallApps, watchEveryMs, type MicApp, type Prompt } from './detect'
 import { regionLocale, systemLocale } from './locale'
 import { onLanguage, setLanguage, t } from '../shared/i18n'
 import bundledCatalog from '../../../catalog/catalog.json'
@@ -510,6 +510,18 @@ function startDetection(refreshCalendarLinks: () => void, mics: ReturnType<typeo
   if (process.platform === 'darwin') micPidsNow = (app) => (lastReading ? micPids(lastReading.micApps, lastReading.runningApps, app) : [])
   const now = isFake() ? fakeNow : Date.now
   let fakeSilence: number | undefined
+  /** "Record automatically": the call is recorded at once, and no window comes forward over it. false: ask instead */
+  const recordCall = (p: Prompt): boolean => {
+    if (meetingRemindersSetting(loadSettings(join(userDataDir(), 'settings.json'))) !== 'automatic') return false
+    try {
+      const call = { title: p.title || t('{app} call', { app: p.app ?? '' }).trim(), event: p.event, app: p.app }
+      // joined again after its note was finished: a new note, so nothing written is touched
+      let m = startMeeting(call)
+      if (m.state !== 'recording') m = startMeeting({ ...call, event: null })
+      console.info(`CALL auto-record meeting=${m.id} app=${p.app}`)
+      return true
+    } catch (e) { console.error('recording a call automatically failed; asking instead', e); return false }
+  }
   const watcher: Watcher = new Watcher({
     read: async (at, o) => {
       const current = signals
@@ -518,7 +530,7 @@ function startDetection(refreshCalendarLinks: () => void, mics: ReturnType<typeo
       if (signals === current) { readings++; lastReading = reading; shareGuard.call(callOnMic(reading)); await preCall.tick(reading) }
       return reading
     }, now, active: activeMeeting, bindApp: bindMeetingApp,
-    offer: (p) => { if (!preCall.armed()) prompts.offer(p) }, askStop: (m) => prompts.askStop(m), hide: () => prompts.hide(),
+    offer: (p) => { if (!preCall.armed() && !recordCall(p)) prompts.offer(p) }, askStop: (m) => prompts.askStop(m), hide: () => prompts.hide(),
     // the call ended: the same stop as the widget's Stop button, then say so
     autoStop: (m) => { widget.callEnded(m.id); stopMeeting(m.id, 'call-ended'); prompts.stopped(m) },
     silentMs: () => { if (isFake() && fakeSilence !== undefined) return fakeSilence; const m = activeMeeting(); return m ? liveSilentMs(m.id) : 0 },

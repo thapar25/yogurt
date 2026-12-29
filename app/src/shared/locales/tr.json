@@ -526,6 +526,8 @@
   "Move to Trash": "Çöp Kutusuna taşı",
   "Writes down what you say.": "Söylediklerinizi yazıya döker.",
   "Writes down what other participants say.": "Diğer katılımcıların söylediklerini yazar.",
+  "Record automatically": "Otomatik kaydet",
+  "Records every call without asking. Tell the others they’re being recorded.": "Her aramayı sormadan kaydeder. Diğerlerine kaydedildiklerini söyle.",
   "Asks you to record when a call starts.": "Arama başında kayıt önerir.",
   "Adds speaker names to your transcript.": "Konuşmacıların adlarını transkripte ekler.",
   "Untitled meeting": "Başlıksız toplantı",

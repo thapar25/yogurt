@@ -34,7 +34,7 @@ export type WatchDeps = {
 
 const SNOOZE = 5 * 60_000
 
-/** Looks at the signals each tick: offers notes when a call starts; when it ends, stops the recording (or asks, with that setting off). Never starts anything itself. */
+/** Looks at the signals each tick: offers notes when a call starts; when it ends, stops the recording (or asks, with that setting off). Never starts anything itself: what an offer does is up to offer. */
 /** how long a call app must be off the mic before its call is over and the next one is offered again */
 export const NEW_CALL_MS = 2 * 60_000
 
@@ -110,7 +110,8 @@ export class Watcher {
       const s: Signals = { ...reading, recording: !!rec }
       if (rec) this.recording(rec, s, now)
       else this.idle(s, now, this.wasRecording)
-      this.wasRecording = !!rec
+      // a call recorded as soon as it is seen counts too: stopped by hand before the next look, it is not recorded again
+      this.wasRecording = !!(rec ?? this.d.active())
     } finally { this.busy = false }
   }
 

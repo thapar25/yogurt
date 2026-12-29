@@ -1,6 +1,8 @@
 import { t } from './i18n'
 
-export type MeetingReminders = 'off' | 'on-call' | 'before-calendar'
+/** automatic: a call that starts is recorded at once, without asking */
+export type MeetingReminders = 'off' | 'on-call' | 'before-calendar' | 'automatic'
+export const isMeetingReminders = (v: unknown): v is MeetingReminders => v === 'off' || v === 'on-call' || v === 'before-calendar' || v === 'automatic'
 export type PreCallState = {
   meetingId: string
   start: number

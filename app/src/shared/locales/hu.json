@@ -526,6 +526,8 @@
   "Move to Trash": "Áthelyezés a kukába",
   "Writes down what you say.": "Leírja, amit mondasz.",
   "Writes down what other participants say.": "Leírja, amit a többi résztvevő mond.",
+  "Record automatically": "Automatikus felvétel",
+  "Records every call without asking. Tell the others they’re being recorded.": "Kérdés nélkül rögzít minden hívást. Szólj a többieknek, hogy felvétel készül róluk.",
   "Asks you to record when a call starts.": "Felvételt ajánl a hívás kezdetén.",
   "Adds speaker names to your transcript.": "Az átiratba írja a beszélők nevét.",
   "Untitled meeting": "Névtelen megbeszélés",

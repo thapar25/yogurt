@@ -572,6 +572,8 @@
   "Move to Trash": "نقل إلى سلة المهملات",
   "Writes down what you say.": "يدوّن ما تقوله.",
   "Writes down what other participants say.": "يدوّن ما يقوله المشاركون الآخرون.",
+  "Record automatically": "التسجيل تلقائيًا",
+  "Records every call without asking. Tell the others they’re being recorded.": "يسجّل كل مكالمة دون سؤال. أخبر الآخرين بأنه يتم تسجيلهم.",
   "Asks you to record when a call starts.": "يقترح التسجيل عند بدء المكالمة.",
   "Adds speaker names to your transcript.": "يضيف أسماء المتحدثين إلى النص.",
   "Untitled meeting": "اجتماع بلا عنوان",

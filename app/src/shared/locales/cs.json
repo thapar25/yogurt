@@ -548,6 +548,8 @@
   "Move to Trash": "Přesunout do koše",
   "Writes down what you say.": "Zapíše, co říkáte.",
   "Writes down what other participants say.": "Zapíše, co říkají ostatní účastníci.",
+  "Record automatically": "Nahrávat automaticky",
+  "Records every call without asking. Tell the others they’re being recorded.": "Nahrává každý hovor bez ptaní. Řekněte ostatním, že jsou nahráváni.",
   "Asks you to record when a call starts.": "Nabídne nahrávání při začátku hovoru.",
   "Adds speaker names to your transcript.": "Do přepisu doplní jména mluvčích.",
   "Untitled meeting": "Schůzka bez názvu",

@@ -93,7 +93,7 @@ it.each(['notDetermined', 'denied', 'error'] as const)('keeps the calendar conne
   expect(html).toContain('aria-describedby=')
   expect(html).toContain('role="combobox"')
   const control = vi.mocked(SettingsSelect).mock.lastCall![0]
-  expect(control.items.map(item => item.value)).toEqual(['off', 'on-call', 'before-calendar'])
+  expect(control.items.map(item => item.value)).toEqual(['off', 'automatic', 'on-call', 'before-calendar'])
   for (const item of control.items) {
     control.onValueChange(item.value)
     expect(onChange).toHaveBeenLastCalledWith(item.value)

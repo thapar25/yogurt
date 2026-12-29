@@ -499,6 +499,8 @@
   "Move to Trash": "ゴミ箱に移動",
   "Writes down what you say.": "あなたの話した内容を書き留めます。",
   "Writes down what other participants say.": "他の参加者の発言を書き留めます。",
+  "Record automatically": "自動的に録音",
+  "Records every call without asking. Tell the others they’re being recorded.": "確認せずにすべての通話を録音します。録音していることを相手に伝えてください。",
   "Asks you to record when a call starts.": "通話開始時に録音を提案します。",
   "Adds speaker names to your transcript.": "文字起こしに話者の名前を追加します。",
   "Untitled meeting": "無題のミーティング",

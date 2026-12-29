@@ -2,6 +2,7 @@ import { appIconOf, isAppIcon, type AppIcon } from '../shared/appIcon'
 import { isRecordingIndicator, type RecordingIndicator } from '../shared/types'
 import { BrowserWindow, ipcMain, nativeTheme } from 'electron'
 import { BETA_FEATURES, betaOn, isBetaKey, type BetaKey } from '../shared/beta'
+import { isMeetingReminders } from '../shared/preCall'
 import { meetingRemindersSetting, detectsMeetings, includesRecordingCredit, loadSettings, localeOf, recordingReminderOn, spokenSetting, stopsWhenCallEnds, updateSettings, visibilityOf, summaryLanguageSetting, transcriptionTimingSetting, summaryTimingSetting, tellsSpeakersApart } from './settings'
 import { systemLocale } from './locale'
 import { PERMISSION_KINDS, type PermissionKind, type Permissions } from './permissions'
@@ -70,12 +71,12 @@ export function hookPreferences(d: { file: string; permissions: Permissions; ask
       d.setLogin(o.openAtLogin)
     }
     let enroll = false
-    if (d.ask && !before.welcomed && before.reminderOnboarding === 'notifications' && before.meetingReminders === undefined && detectsMeetings(before)) {
+    if (d.ask && !before.welcomed && before.reminderOnboarding === 'notifications' && before.meetingReminders === undefined && meetingRemindersSetting(before) === 'on-call') {
       try { enroll = (await d.permissions.status()).notifications === 'granted' && await d.calendarConnected?.() === true } catch { /* Unknown permission or calendar leaves today's default. */ }
     }
     const latest = loadSettings(d.file)
     // Settings may have changed while native permission/calendar reads were pending.
-    enroll = enroll && !latest.welcomed && latest.reminderOnboarding === 'notifications' && latest.meetingReminders === undefined && detectsMeetings(latest)
+    enroll = enroll && !latest.welcomed && latest.reminderOnboarding === 'notifications' && latest.meetingReminders === undefined && meetingRemindersSetting(latest) === 'on-call'
     updateSettings(d.file, { welcomed: true, reminderOnboarding: undefined, ...(enroll ? { meetingReminders: 'before-calendar' as const } : {}) })
     firstRunShowing = false
     if (enroll) d.detectionChanged?.(true)
@@ -121,7 +122,7 @@ export function hookPreferences(d: { file: string; permissions: Permissions; ask
     d.detectionChanged?.(on)
   })
   ipcMain.handle('settings:meeting-reminders', async (_e, value: unknown) => {
-    if (value !== 'off' && value !== 'on-call' && value !== 'before-calendar') return
+    if (!isMeetingReminders(value)) return
     const change = ++reminderChange
     const s = loadSettings(d.file)
     if (s.reminderOnboarding) updateSettings(d.file, { reminderOnboarding: undefined })

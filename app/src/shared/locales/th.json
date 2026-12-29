@@ -499,6 +499,8 @@
   "Move to Trash": "ย้ายไปถังขยะ",
   "Writes down what you say.": "จดสิ่งที่คุณพูด",
   "Writes down what other participants say.": "จดสิ่งที่ผู้เข้าร่วมคนอื่นพูด",
+  "Record automatically": "บันทึกอัตโนมัติ",
+  "Records every call without asking. Tell the others they’re being recorded.": "บันทึกทุกสายโดยไม่ถาม โปรดบอกคนอื่นว่ากำลังถูกบันทึก",
   "Asks you to record when a call starts.": "เสนอให้บันทึกเมื่อเริ่มโทร",
   "Adds speaker names to your transcript.": "เพิ่มชื่อผู้พูดในคำถอดความ",
   "Untitled meeting": "การประชุมไม่มีชื่อ",

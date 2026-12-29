@@ -6,3 +6,6 @@ Intl.DateTimeFormat = new Proxy(DateTimeFormat, {
   construct: (target, [locales, options], newTarget) => Reflect.construct(target, [locales ?? 'en-US', options], newTarget),
   apply: (target, _this, [locales, options]) => target(locales ?? 'en-US', options),
 })
+
+// a call is asked about, as most tests expect; recording it automatically is tested by name (settings, watch)
+process.env.YOGURT_MEETING_REMINDERS ??= 'on-call'

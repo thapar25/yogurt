@@ -541,6 +541,8 @@
   "Move to Trash": "Sposta nel Cestino",
   "Writes down what you say.": "Scrive quello che dici.",
   "Writes down what other participants say.": "Scrive quello che dicono gli altri.",
+  "Record automatically": "Registra automaticamente",
+  "Records every call without asking. Tell the others they’re being recorded.": "Registra ogni chiamata senza chiedere. Avvisa gli altri che vengono registrati.",
   "Asks you to record when a call starts.": "Propone di registrare a inizio chiamata.",
   "Adds speaker names to your transcript.": "Mette i nomi di chi parla nella trascrizione.",
   "Untitled meeting": "Riunione senza titolo",

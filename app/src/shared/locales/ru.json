@@ -544,6 +544,8 @@
   "Move to Trash": "Переместить в Корзину",
   "Writes down what you say.": "Записывает ваши слова текстом.",
   "Writes down what other participants say.": "Записывает слова других участников текстом.",
+  "Record automatically": "Записывать автоматически",
+  "Records every call without asking. Tell the others they’re being recorded.": "Записывает каждый звонок без вопросов. Предупредите остальных, что их записывают.",
   "Asks you to record when a call starts.": "Предлагает запись в начале звонка.",
   "Adds speaker names to your transcript.": "Добавляет имена говорящих в расшифровку.",
   "Untitled meeting": "Встреча без названия",

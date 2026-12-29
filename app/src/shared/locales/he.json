@@ -535,6 +535,8 @@
   "Move to Trash": "העברה לאשפה",
   "Writes down what you say.": "כותב את מה שאמרת.",
   "Writes down what other participants say.": "כותב את מה שאמרו שאר המשתתפים.",
+  "Record automatically": "הקלטה אוטומטית",
+  "Records every call without asking. Tell the others they’re being recorded.": "מקליט כל שיחה בלי לשאול. ספרו לאחרים שהם מוקלטים.",
   "Asks you to record when a call starts.": "מציע להקליט בתחילת שיחה.",
   "Adds speaker names to your transcript.": "מוסיף לתמלול את שמות הדוברים.",
   "Untitled meeting": "פגישה ללא כותרת",

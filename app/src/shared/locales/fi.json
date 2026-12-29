@@ -529,6 +529,8 @@
   "Move to Trash": "Siirrä roskakoriin",
   "Writes down what you say.": "Kirjoittaa muistiin, mitä sanot.",
   "Writes down what other participants say.": "Kirjoittaa muistiin, mitä muut sanovat.",
+  "Record automatically": "Tallenna automaattisesti",
+  "Records every call without asking. Tell the others they’re being recorded.": "Tallentaa jokaisen puhelun kysymättä. Kerro muille, että heitä tallennetaan.",
   "Asks you to record when a call starts.": "Ehdottaa tallennusta puhelun alussa.",
   "Adds speaker names to your transcript.": "Lisää puhujien nimet litterointiin.",
   "Untitled meeting": "Nimetön kokous",

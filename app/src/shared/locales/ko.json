@@ -499,6 +499,8 @@
   "Move to Trash": "휴지통으로 이동",
   "Writes down what you say.": "내가 한 말을 적어 줘요.",
   "Writes down what other participants say.": "다른 참가자가 한 말을 적어 줘요.",
+  "Record automatically": "자동으로 녹음",
+  "Records every call without asking. Tell the others they’re being recorded.": "묻지 않고 모든 통화를 녹음합니다. 다른 참가자에게 녹음 중임을 알려 주세요.",
   "Asks you to record when a call starts.": "통화 시작 시 녹음을 제안합니다.",
   "Adds speaker names to your transcript.": "녹취록에 발언자 이름을 추가해요.",
   "Untitled meeting": "제목 없는 회의",
