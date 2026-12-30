@@ -59,6 +59,8 @@ export const QUIET_MS = 5000
 const MAX_QUIET_MS = 60_000
 /** how far back the people seen count for the call's size (see onLine) */
 const RECENT_MS = 60_000
+/** a call window that has read nobody for this long is shown in the log once more */
+const NOBODY_MS = 2 * 60_000
 /** at most this many fresh starts per meeting, so an app that never answers can't start readers forever */
 const MAX_RESTARTS = 20
 /** changes of who talks written to the log, per meeting (enough to check a real call, never a flood) */
@@ -67,7 +69,7 @@ const LOGGED_CHANGES = 30
 const LOOK_BACK_MS = 2 * 60_000
 
 type Sample = Omit<CallSample, 'ms'> & { t: number }
-type Session = { app: string | null; ids: string[]; pids?: number[]; heardAt: number; quietMs: number; restarts: number; samples: Sample[]; /** the app's name for each line heard so far, by its start */ said: Map<number, string | null>; priorLines: Set<number>; watch?: { stop(): void }; everyApp: boolean; offset?: number; startedAt: number; pictured: boolean; missPictured?: boolean; picturedPeople?: boolean; picturedTalking?: boolean; picturedUnmarked?: boolean; picturedLost?: boolean; errors: Set<string>; last: string; logged: number; /** a call window with people was read (Zoom, Teams, a Meet tab) */ windowSeen?: CallKind; /** since when the readings say that window is gone, and the last one that said so */ goneSince?: number; goneAt?: number }
+type Session = { app: string | null; ids: string[]; pids?: number[]; heardAt: number; quietMs: number; restarts: number; samples: Sample[]; /** the app's name for each line heard so far, by its start */ said: Map<number, string | null>; priorLines: Set<number>; watch?: { stop(): void }; everyApp: boolean; offset?: number; startedAt: number; pictured: boolean; missPictured?: boolean; picturedPeople?: boolean; picturedTalking?: boolean; picturedUnmarked?: boolean; picturedLost?: boolean; picturedNobody?: boolean; errors: Set<string>; last: string; logged: number; /** a call window with people was read (Zoom, Teams, a Meet tab) */ windowSeen?: CallKind; /** since when the readings say that window is gone, and the last one that said so */ goneSince?: number; goneAt?: number }
 
 export function hookCallNames(p: {
   store: Pick<Store, 'meeting' | 'segments' | 'setSegmentSpeakers' | 'updateMeeting' | 'saveRecordingSpeakers' | 'recordingSpeakers'>
@@ -153,12 +155,17 @@ export function hookCallNames(p: {
     // A call window read with people and then with nobody (#392: Meet in Safari, the lobby read and then nobody for most of
     // the call) goes there once more, at length, so the log shows the call's page and not only its lobby.
     const lost = !people && !!s.picturedPeople && !s.picturedLost
-    if (!s.pictured || (people && !s.picturedPeople) || (talking && !s.picturedTalking) || (unmarked && !s.picturedUnmarked) || lost) {
+    // Never anyone: the first reading can be of a window still opening (Zoom on Windows, 2 s into a call), so one from
+    // well into the call goes there too.
+    const firstRead = s.samples.find((x) => x.ok !== false)
+    const nobody = !people && !s.picturedPeople && !s.picturedNobody && !!firstRead && l.t - firstRead.t >= NOBODY_MS
+    if (!s.pictured || (people && !s.picturedPeople) || (talking && !s.picturedTalking) || (unmarked && !s.picturedUnmarked) || lost || nobody) {
       s.pictured = true; s.picturedPeople ||= people
       if (talking) s.picturedTalking = true
       if (unmarked) s.picturedUnmarked = true
       if (lost) s.picturedLost = true
-      log(`call names: reading ${l.app} (${kind}), its window in short:\n${summarize(l.windows, lost ? 400 : talking || unmarked ? 200 : 60)}`)
+      if (nobody) s.picturedNobody = true
+      log(`call names: reading ${l.app} (${kind}), its window in short:\n${summarize(l.windows, lost || nobody ? 400 : talking || unmarked ? 200 : 60)}`)
     }
     // A stage can show fewer people than are in the call (a screen share, another layout: #83 went "0 of 13", "0 of 2").
     // The most seen in the last minute stands for the call, so me and one other is no call of two, and who is muted

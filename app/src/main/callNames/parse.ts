@@ -126,8 +126,9 @@ const ZOOM_NOT_IN_CALL = /WAITINGLIST|_Group$/
 const zoomCaption = (n: AxNode) => n.r === 'caption' || /caption|transcript/i.test(n.i ?? '')
   || /^(?:(?:closed|live|full) )?(?:captions?|transcript(?:ion)?)$/i.test(n.d ?? n.t ?? '')
 
-/** Zoom on Windows (7.2.5, #459): a tile is a panel of class VideoRenderWndClass in the VideoContainerWndClass panel */
-const winTile = (n: AxNode, up: AxNode[]) => n.r === 'panel' && !!n.c?.includes('VideoRenderWndClass')
+/** Zoom on Windows (7.2.5, #459): a tile is a panel of class VideoRenderWndClass in the VideoContainerWndClass panel;
+ * on some computers the same tile is a frame */
+const winTile = (n: AxNode, up: AxNode[]) => (n.r === 'panel' || n.r === 'frame') && !!n.c?.includes('VideoRenderWndClass')
   && up.some((a) => a.r === 'panel' && a.c?.includes('VideoContainerWndClass'))
 
 function readZoom(windows: AxWindow[], myNames: string[] = []): CallReading {

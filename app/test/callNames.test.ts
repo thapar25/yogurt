@@ -658,6 +658,20 @@ describe('hookCallNames', () => {
     expect(s.logs.join('\n')).not.toContain('Dana Smith')
   })
 
+  it('pictures a call window once more when it has read nobody for two minutes', () => {
+    const s = setup({ app: 'Zoom' })
+    s.start()
+    const windows: WatchLine['windows'] = [{ title: 'Zoom Meeting', tree: { r: 'frame', t: 'Zoom Meeting', k: [{ r: 'frame', t: 'Dana Smith' }] } }]
+    const pictures = () => s.logs.filter((l) => l.includes('its window in short')).length
+    s.emit({ t: 1_000_000, app: 'zoom.exe', windows })
+    s.emit({ t: 1_119_000, app: 'zoom.exe', windows })
+    expect(pictures()).toBe(1)
+    s.emit({ t: 1_120_000, app: 'zoom.exe', windows })
+    s.emit({ t: 1_300_000, app: 'zoom.exe', windows })
+    expect(pictures()).toBe(2)
+    expect(s.logs.join('\n')).not.toContain('Dana Smith')
+  })
+
   it('a calendar name in "family, given" order is the person the call shows as "given family", not someone new', async () => {
     const s = setup({ attendees: [{ name: 'Smith, Dana', email: 'dana@example.com' }] })
     s.start()

@@ -129,6 +129,12 @@ describe('Zoom', () => {
         .toMatchObject({ participants: ['Ana Ruiz', 'Dana Smith'], unmuted: ['Ana Ruiz'] })
     })
 
+    it('reads a tile that is a frame of the same class', () => {
+      const frame = (t: string) => node('frame', { t, c: ['VideoRenderWndClass'] })
+      expect(readCall('zoom', [meeting(frame('Ana Ruiz, Computer audio unmuted,Video off'), frame('Dana Smith, Computer audio muted,Video on'))]))
+        .toMatchObject({ participants: ['Ana Ruiz', 'Dana Smith'], unmuted: ['Ana Ruiz'] })
+    })
+
     it('reads no panel outside the video container, nor one of another class', () => {
       const tree = win(node('frame', { t: 'Zoom Meeting' },
         node('panel', { t: 'Ana Ruiz, Computer audio unmuted', c: ['VideoRenderWndClass'] }),
