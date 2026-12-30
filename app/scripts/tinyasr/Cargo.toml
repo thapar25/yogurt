@@ -1,0 +1,13 @@
+[package]
+name = "tinyasr-lines"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+tinyasr = { git = "https://github.com/dkaraush/tinyasr", rev = "c2e03f2" }
+
+[profile.release]
+lto = "thin"
+
+[workspace]
