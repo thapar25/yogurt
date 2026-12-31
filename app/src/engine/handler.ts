@@ -3,7 +3,7 @@ import { serial } from './serial'
 import type { createLlm } from './llm'
 import type { EngineEvent, EngineRequest } from '../shared/engine-protocol'
 
-type Llm = Pick<ReturnType<typeof createLlm>, 'load' | 'unload' | 'count' | 'chat' | 'preload' | 'embed' | 'unloadEmbed' | 'probe'> & Partial<Pick<ReturnType<typeof createLlm>, 'agent'>>
+type Llm = Pick<ReturnType<typeof createLlm>, 'load' | 'unload' | 'count' | 'chat' | 'preload' | 'embed' | 'unloadEmbed' | 'probe'> & Partial<Pick<ReturnType<typeof createLlm>, 'cardMemory'>> & Partial<Pick<ReturnType<typeof createLlm>, 'agent'>>
 
 /**
  * The worker's requests, one at a time (a load disposes the context a chat is using). A chat's stop switch exists
@@ -20,6 +20,7 @@ export function createHandler(llm: Llm, send: (e: EngineEvent) => void) {
     if (req.type === 'embed') return llm.embed(req.modelPath, req.texts)
     if (req.type === 'unload-embed') return llm.unloadEmbed()
     if (req.type === 'probe') return llm.probe()
+    if (req.type === 'card-memory') return llm.cardMemory?.() ?? null
     if (req.type === 'agent') {
       if (!llm.agent) throw new Error('Agent unavailable')
       return llm.agent(req.request, text => send({ id: req.id, type: 'token', text }), aborts.get(req.id)?.signal)

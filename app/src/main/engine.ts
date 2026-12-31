@@ -3,6 +3,7 @@ import { ModelLoad } from './notes/modelLoad'
 import { CANCEL_MODEL, outOfGraphicsMemory, type EngineEvent, type EngineMessage, type EngineRequest } from '../shared/engine-protocol'
 export { outOfGraphicsMemory }
 import type { GpuProbe } from './hardware'
+import type { CardMemory } from './notes/cardRoom'
 
 export class InsufficientMemoryError extends Error { name = 'InsufficientMemoryError' }
 /** Windows and Linux: the graphics card took too long (or crashed), so the engine starts again without it; try once more */
@@ -290,6 +291,13 @@ export class UtilityEngine implements Engine {
   }
   /** the loaded notes model runs on the processor alone: its replies take minutes (#272) */
   onProcessor() { return this.onCard?.model === this.model && this.onCard.layers === 0 }
+  /** the graphics card's free memory now (notes/cardRoom.ts); null: the notes model doesn't use one */
+  async cardMemory(modelPath: string): Promise<CardMemory | null> {
+    if (!this.opts.gpuFallback || this.cpuOnly || this.capFor(fileName(modelPath)) === 0) return null
+    const { id, done } = this.call<CardMemory | null>({ type: 'card-memory' })
+    this.watch(id, 'reading the graphics memory', this.limits.probeMs, this.limits.probeMs)
+    return done
+  }
   async unload() { if (this.proc) await this.call({ type: 'unload' }).done }
   count(texts: string[], signal?: AbortSignal) { return this.call<number[]>({ type: 'count', texts }, undefined, signal).done }
   chat(req: ChatRequest, onToken: (text: string) => void, signal?: AbortSignal) {

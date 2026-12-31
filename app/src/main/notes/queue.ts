@@ -74,6 +74,8 @@ export function createQueue(o: {
   /** someone is dictating: model work waits, so the dictation reads at once (and on a small Mac has the memory) */
   dictating?: () => boolean
   heldAfterMs?: number
+  /** another program fills the graphics card the notes model needs (cardRoom.ts): only a question goes ahead */
+  cardFull?: (readahead: boolean) => boolean
 }) {
   const waiting: Entry[] = []
   let running: { entry: Entry; abort: AbortController } | undefined
@@ -99,6 +101,8 @@ export function createQueue(o: {
   const heldElsewhere = (kind: JobKind) => {
     if (kind !== 'voices' && o.modelReady && !o.modelReady()) return 'download'
     if ((o.smallMac || kind === 'index' || kind === 'folder' || kind === 'gist') && o.recording()) return 'recording'
+    // (with a job running, its own model may be what fills the card)
+    if (!running && kind !== 'chat' && kind !== 'voices' && kind !== 'index' && o.cardFull?.(kind === 'readahead')) return 'card'
     if (o.smallMac) return
     const ms = backlog()
     if (kind === 'readahead' && ms > READ_BACKLOG_MS) return 'backlog'
@@ -134,7 +138,7 @@ export function createQueue(o: {
       if (!entry.onWait) continue
       const reason = heldElsewhere(entry.kind)
       const behind = running && !paused
-      try { entry.onWait(reason === 'download' ? undefined : reason ?? (behind ? 'queued' : undefined)) }
+      try { entry.onWait(reason === 'download' ? undefined : reason === 'card' ? 'queued' : reason ?? (behind ? 'queued' : undefined)) }
       catch (e) { console.error('reporting a queued job failed', e) }
     }
     for (const id of turned) for (const fn of holdListeners) {
@@ -252,6 +256,8 @@ export function createQueue(o: {
       tellHeld()
       return entry.done.catch(() => {})
     },
+    /** the graphics card was looked at: work waiting for room on it may run now */
+    cardChanged() { pump() },
     /** call when any recording starts or stops */
     recordingChanged() {
       if (o.recording()) disarmIdle()

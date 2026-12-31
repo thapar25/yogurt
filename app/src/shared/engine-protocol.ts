@@ -29,6 +29,7 @@ export type EngineRequest =
   | { id: number; type: 'abort'; targetId: number }
   /** Windows and Linux: which graphics the engine can use, before a model is picked (a Mac never asks) */
   | { id: number; type: 'probe' }
+  | { id: number; type: 'card-memory' }
 
 export type EngineEvent =
   | { id: number; type: 'result'; data: unknown }

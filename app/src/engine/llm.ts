@@ -7,7 +7,7 @@ import { cleanAnswer as cleanAgentAnswer, streamCleaner as agentStreamCleaner, h
 import { samplingFor } from './sampling'
 import { holds } from './prefix'
 import { engineThreads } from './threads'
-import { vramCap } from './vram'
+import { vramCap, WHISPER_VRAM } from './vram'
 import { availableParallelism } from 'node:os'
 import { outOfGraphicsMemory, type EngineMessage } from '../shared/engine-protocol'
 
@@ -40,11 +40,13 @@ export function createLlm(o: { platform?: string; log?: EngineLog } = {}) {
   const gpu = process.env.YOGURT_ENGINE_GPU
   /** the graphics memory as node-llama-cpp found it, before the cap below: what the probe reports */
   let found: { total: number; unifiedSize: number } | undefined
+  /** the most of the card the notes model may take (vram.ts); null: no card of its own */
+  let cap: number | null = null
   /** plans only for the card's own memory, less room for whisper-server (#165: a 4 GB card counted as 21 GB) */
   const fitCard = async (l: Llama): Promise<Llama> => {
     if (!l.gpu) return l
     found = await l.getVramState()
-    const cap = vramCap(found, platform)
+    cap = vramCap(found, platform)
     if (cap !== null) { await l.setVramCap(cap); log('info', `notes engine: plans for ${(cap / 1024 ** 3).toFixed(1)} GiB of graphics memory`) }
     return l
   }
@@ -77,6 +79,12 @@ export function createLlm(o: { platform?: string; log?: EngineLog } = {}) {
       const v = found ?? await l.getVramState()
       const GB = 1e9
       return { gpuType: l.gpu, vramTotalGB: v.total / GB, unifiedGB: v.unifiedSize / GB, gpuNames: await l.getGpuDeviceNames() }
+    },
+    /** what is free on the card for the notes model now, less what is kept for speech; null: no card of its own */
+    async cardMemory(): Promise<{ free: number; most: number } | null> {
+      const l = await getL()
+      if (!l.gpu || cap === null || found?.unifiedSize) return null
+      return { free: Math.max(0, (await l.getVramState()).free - WHISPER_VRAM), most: cap }
     },
     unload,
     unloadEmbed,
