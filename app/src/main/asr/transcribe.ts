@@ -276,7 +276,7 @@ export function createCohereReader(t: Target, o: { signal?: AbortSignal; fetchFn
   return async (c: Chunk, language: string, before?: Float32Array, opt?: { partial?: boolean }): Promise<Line[] | null> => {
     const { samples: led, leadS } = leadIn(c.samples, before)
     const samples = unzeroed(led)
-    const body = (await post(t, samples, { language, max_tokens: String(cohereMaxTokens(samples.length / 16000)) }, { ...o, timed: !opt?.partial, name: 'cohere-server' })) as { text?: string; truncated?: boolean; words?: Array<{ text: string; start: number; end: number }> }
+    const body = (await post(t, samples, { language, max_tokens: String(cohereMaxTokens(samples.length / 16000)), ...(leadS ? { speech_from: String(leadS) } : {}) }, { ...o, timed: !opt?.partial, name: 'cohere-server' })) as { text?: string; truncated?: boolean; words?: Array<{ text: string; start: number; end: number }> }
     if (body.truncated) return null
     // Chinese and Japanese are written without spaces between words
     const unspaced = language === 'zh' || language === 'ja'

@@ -254,9 +254,9 @@ function serverFor(model: string, pidFile: string | undefined, make?: (model: st
   const srv = make ? make(model, pidFile)
     : slot === 'parakeet' ? createWhisperServer({ binary: parakeetServerPath(), engine: 'parakeet', model, pidFile, cpuOnly: process.platform !== 'darwin' })
     // Cohere: the same (Metal on a Mac, the processor elsewhere), in a utility process that goes with Yogurt
-    : slot === 'cohere' ? createWhisperServer({ binary: 'cohere-server', engine: 'cohere', model, fork: forkCohere(join(__dirname, 'cohere.js')), ...(process.env.YOGURT_COHERE_GPU === '1' ? { gpuFallback: true } : { cpuOnly: process.platform !== 'darwin' }) })
+    : slot === 'cohere' ? createWhisperServer({ binary: 'cohere-server', engine: 'cohere', model, vadModel: vadModelPath(), fork: forkCohere(join(__dirname, 'cohere.js')), ...(process.env.YOGURT_COHERE_GPU === '1' ? { gpuFallback: true } : { cpuOnly: process.platform !== 'darwin' }) })
     // Flex: the same program with its own model, on the graphics card where there is one (timed with Vulkan on an RTX 4070 SUPER), else the processor
-    : slot === 'flex' ? createWhisperServer({ binary: 'flex-server', engine: 'cohere', model, fork: forkCohere(join(__dirname, 'cohere.js')), gpuFallback: process.platform !== 'darwin' })
+    : slot === 'flex' ? createWhisperServer({ binary: 'flex-server', engine: 'cohere', model, vadModel: vadModelPath(), fork: forkCohere(join(__dirname, 'cohere.js')), gpuFallback: process.platform !== 'darwin' })
     : createWhisperServer({ binary: whisperServerPath(), model, pidFile, vadModel: vadModelPath(), gpuFallback: process.platform !== 'darwin' && !o.keepCpu, cpuOnly: o.cpuOnly || o.keepCpu, onGpuOff: () => gpuOffListener?.(), checkGpu: async (url) => { const clip = clipStart(); return !clip || hearsClip(url, clip) } })
   servers.set(slot, { srv, key })
   return srv

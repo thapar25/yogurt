@@ -84,11 +84,11 @@ export function killStale(pidFile: string, deps: ProcessLookup = realLookup) {
 type Opts = {
   binary: string
   model: string
-  /** parakeet-server and cohere-server take the model, the address and the threads, and have no VAD or beam */
+  /** parakeet-server and cohere-server take the model, the address and the threads, and have no beam; parakeet-server no VAD */
   engine?: 'whisper' | 'parakeet' | 'cohere'
   /** starts the program another way than as a program of its own: cohere-server runs in one of Electron's utility processes */
   fork?: (args: string[]) => ChildProcess
-  /** the VAD model: whisper skips what isn't speech */
+  /** the VAD model: whisper skips what isn't speech, cohere-server writes nothing for audio without any */
   vadModel?: string
   /** how long loading the model may take before giving up (it takes seconds) */
   startTimeoutMs?: number
@@ -177,6 +177,8 @@ export function createWhisperServer(o: Opts) {
     const args = ['-m', o.model, '--host', '127.0.0.1', '--port', String(port), '-t', String(o.threads ?? Math.min(4, availableParallelism()))]
     if (whisper) args.push('-bs', '5')
     if (o.vadModel && whisper) args.push('--vad', '-vm', o.vadModel)
+    // cohere-server's own check (cohereWorker.ts)
+    if (o.vadModel && o.engine === 'cohere') args.push('-vm', o.vadModel)
     if (cpuOnly) args.push('-ng')
     // which model goes in the log too: a report of poor transcripts needs to know if a smaller model was picked (#107)
     console.info('ASR', `${name} starts with ${basename(o.model)} on ${cpuOnly ? 'the processor' : 'the graphics card if it can'}`)

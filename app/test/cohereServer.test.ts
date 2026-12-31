@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest'
 import { createWhisperServer } from '../src/main/asr/server'
 
 describe('cohere-server', () => {
-  it('is started through its fork (a utility process in the app) with the model, the address and the threads: no beam and no VAD; -ng keeps it on the processor', async () => {
+  it('is started through its fork (a utility process in the app) with the model, the address, the threads and the speech detector: no beam; -ng keeps it on the processor', async () => {
     const d = mkdtempSync(join(tmpdir(), 'yogurt-co-')), js = join(d, 'co.js')
     // a stand-in: writes down its arguments and answers GET /
     writeFileSync(js, `
@@ -23,7 +23,8 @@ describe('cohere-server', () => {
       const a = JSON.parse(readFileSync(join(d, 'args'), 'utf8')) as string[]
       expect(a.slice(0, 4)).toEqual(['-m', '/m/co.gguf', '--host', '127.0.0.1'])
       expect(a).toContain('-ng')
-      for (const no of ['-bs', '--vad', '-vm']) expect(a).not.toContain(no)
+      expect(a[a.indexOf('-vm') + 1]).toBe('/vad.bin')
+      for (const no of ['-bs', '--vad']) expect(a).not.toContain(no)
     } finally { await s.stop() }
   })
 })
