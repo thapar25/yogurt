@@ -1349,5 +1349,11 @@
   "Download and switch": "Herunterladen und wechseln",
   "Switching downloads {name} ({size}) to this Mac.": "Beim Wechsel wird {name} ({size}) auf diesen Mac geladen.",
   "Then {name} ({size}) downloads in the background.": "Danach wird {name} ({size}) im Hintergrund geladen.",
-  "Switching downloads {name} ({size}) to this PC.": "Beim Wechsel wird {name} ({size}) auf diesen PC geladen."
+  "Switching downloads {name} ({size}) to this PC.": "Beim Wechsel wird {name} ({size}) auf diesen PC geladen.",
+  "Remove this line": "Diese Zeile entfernen",
+  "Remove from here to the end": "Von hier bis zum Ende entfernen",
+  "Remove everything from {time}?": "Alles ab {time} entfernen?",
+  "The words and their audio are deleted for good, and the summary is written again.": "Die Worte und ihr Ton werden endgültig gelöscht, und die Zusammenfassung wird neu geschrieben.",
+  "Yogurt couldn't remove this. Try again once the summary is finished.": "Yogurt konnte das nicht entfernen. Versuche es erneut, wenn die Zusammenfassung fertig ist.",
+  "Your summary was edited by hand, so it stays as it is.": "Deine Zusammenfassung wurde von Hand bearbeitet und bleibt daher, wie sie ist."
 }

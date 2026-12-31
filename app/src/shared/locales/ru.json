@@ -1394,5 +1394,11 @@
   "Download and switch": "Скачать и переключить",
   "Switching downloads {name} ({size}) to this Mac.": "При переключении на этот Mac скачается {name} ({size}).",
   "Then {name} ({size}) downloads in the background.": "Затем в фоне скачается {name} ({size}).",
-  "Switching downloads {name} ({size}) to this PC.": "При переключении на этот ПК скачается {name} ({size})."
+  "Switching downloads {name} ({size}) to this PC.": "При переключении на этот ПК скачается {name} ({size}).",
+  "Remove this line": "Удалить эту строку",
+  "Remove from here to the end": "Удалить отсюда и до конца",
+  "Remove everything from {time}?": "Удалить всё начиная с {time}?",
+  "The words and their audio are deleted for good, and the summary is written again.": "Слова и их звук удаляются навсегда, а сводка пишется заново.",
+  "Yogurt couldn't remove this. Try again once the summary is finished.": "Yogurt не удалось это удалить. Повторите попытку, когда сводка будет готова.",
+  "Your summary was edited by hand, so it stays as it is.": "Сводка изменена вручную, поэтому остаётся как есть."
 }

@@ -1304,5 +1304,11 @@
   "Download and switch": "ডাউনলোড করে বদলান",
   "Switching downloads {name} ({size}) to this Mac.": "বদলালে এই Mac-এ {name} ({size}) ডাউনলোড হবে।",
   "Then {name} ({size}) downloads in the background.": "তারপর {name} ({size}) পেছনে ডাউনলোড হবে।",
-  "Switching downloads {name} ({size}) to this PC.": "বদলালে এই PC-তে {name} ({size}) ডাউনলোড হবে।"
+  "Switching downloads {name} ({size}) to this PC.": "বদলালে এই PC-তে {name} ({size}) ডাউনলোড হবে।",
+  "Remove this line": "এই লাইনটি সরান",
+  "Remove from here to the end": "এখান থেকে শেষ পর্যন্ত সরান",
+  "Remove everything from {time}?": "{time} থেকে সবকিছু সরাবেন?",
+  "The words and their audio are deleted for good, and the summary is written again.": "কথাগুলো ও তার অডিও চিরতরে মুছে যায়, আর সারাংশ আবার লেখা হয়।",
+  "Yogurt couldn't remove this. Try again once the summary is finished.": "Yogurt এটি সরাতে পারেনি। সারাংশ শেষ হলে আবার চেষ্টা করুন।",
+  "Your summary was edited by hand, so it stays as it is.": "আপনার সারাংশ হাতে সম্পাদিত, তাই এটি যেমন আছে তেমনই থাকবে।"
 }

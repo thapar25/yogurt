@@ -1268,5 +1268,11 @@
   "Download and switch": "ดาวน์โหลดและสลับ",
   "Switching downloads {name} ({size}) to this Mac.": "การสลับจะดาวน์โหลด {name} ({size}) ลงใน Mac เครื่องนี้",
   "Then {name} ({size}) downloads in the background.": "จากนั้น {name} ({size}) จะดาวน์โหลดอยู่เบื้องหลัง",
-  "Switching downloads {name} ({size}) to this PC.": "การสลับจะดาวน์โหลด {name} ({size}) ลงใน PC เครื่องนี้"
+  "Switching downloads {name} ({size}) to this PC.": "การสลับจะดาวน์โหลด {name} ({size}) ลงใน PC เครื่องนี้",
+  "Remove this line": "ลบบรรทัดนี้",
+  "Remove from here to the end": "ลบจากตรงนี้ไปจนจบ",
+  "Remove everything from {time}?": "ลบทั้งหมดตั้งแต่ {time} ไหม",
+  "The words and their audio are deleted for good, and the summary is written again.": "คำพูดและเสียงจะถูกลบถาวร และจะเขียนสรุปใหม่",
+  "Yogurt couldn't remove this. Try again once the summary is finished.": "Yogurt ลบส่วนนี้ไม่ได้ ลองอีกครั้งเมื่อสรุปเสร็จแล้ว",
+  "Your summary was edited by hand, so it stays as it is.": "สรุปของคุณถูกแก้ไขด้วยตนเอง จึงคงไว้ตามเดิม"
 }

@@ -1367,5 +1367,11 @@
   "Download and switch": "Scarica e cambia",
   "Switching downloads {name} ({size}) to this Mac.": "Cambiando si scarica {name} ({size}) su questo Mac.",
   "Then {name} ({size}) downloads in the background.": "Poi {name} ({size}) si scarica in background.",
-  "Switching downloads {name} ({size}) to this PC.": "Cambiando si scarica {name} ({size}) su questo PC."
+  "Switching downloads {name} ({size}) to this PC.": "Cambiando si scarica {name} ({size}) su questo PC.",
+  "Remove this line": "Rimuovi questa riga",
+  "Remove from here to the end": "Rimuovi da qui alla fine",
+  "Remove everything from {time}?": "Rimuovere tutto da {time}?",
+  "The words and their audio are deleted for good, and the summary is written again.": "Le parole e il loro audio vengono eliminati per sempre e il riepilogo viene riscritto.",
+  "Yogurt couldn't remove this. Try again once the summary is finished.": "Yogurt non è riuscito a rimuoverlo. Riprova quando il riepilogo è pronto.",
+  "Your summary was edited by hand, so it stays as it is.": "Il riepilogo è stato modificato a mano, quindi resta com’è."
 }

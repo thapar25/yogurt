@@ -83,7 +83,7 @@ import { emptyTrash, moveToTrash, purgeTrash } from './trash'
 import { createFinishingPass } from './finishingPass'
 import { isId, text, rewriteNote, notesAiInput } from './ipcArgs'
 import { hookMics } from './mics'
-import { activeCapture, audioHelperPath, hookCapture, joinParts, onCaptureStart, onRecordingEvent, prepareAppend, recordingFinished, recordingPaused, recordingSettled, rejoinInterrupted, setMicMuted, setRecordingPaused, settleRecording, tell, type WarnCode } from './capture'
+import { activeCapture, silenceAudio, audioHelperPath, hookCapture, joinParts, onCaptureStart, onRecordingEvent, prepareAppend, recordingFinished, recordingPaused, recordingSettled, rejoinInterrupted, setMicMuted, setRecordingPaused, settleRecording, tell, type WarnCode } from './capture'
 import { createWidget } from './widget'
 import { liveSilentMs, hookTranscription, transcribing, transcribeRecorded, onWhisperGpuOff, meetingLanguage, settleTranscription, speechLocaleFor, spokenChanged, transcriptionBacklogMs, stopTranscriptionServer, releaseIdleSpeech, transcriptFinished, cancelTranscript, stopTranscript, transcriptOpen, transcriptPartials, readDictation, warmDictation } from './asr'
 import { hookCallNames, type Watch } from './callNames'
@@ -138,6 +138,8 @@ import { createQuietStart } from './quietStart'
 import { startArgs, startReason, type StartReason } from './startReason'
 import { quitCalledOff, quitting, recordingQuitGuard, started as startedAfterQuit } from './quitByUser'
 import { deleteRecording } from './deleteRecording'
+import { removeLines } from './removeTranscript'
+import type { RemoveLines } from '../shared/types'
 import { lastRecordedAt, AUDIO_SCHEME, audioExts, createAudioHandler, playbackFile, trackFile, hasRecordedAudio, type AudioExt } from './audio'
 import { helperDecode, wavDecode } from './asr/backfill'
 import { finishQuit, hookUpdates, isPreviewBuild, updatesOn } from './updates'
@@ -1175,6 +1177,22 @@ app.whenReady().then(() => {
     settle: async id => { await rejoined; await recordingFinished(id); await transcriptFinished(id); await voices.settled(id) },
     removed: id => { for (const w of BrowserWindow.getAllWindows()) w.webContents.send('audio:deleted', id) },
     ...(automatic ? { keep: endedAt => keepsRecording(loadSettings(settingsFile), endedAt) } : {}),
+  })
+  ipcMain.handle('transcript:remove', (_e, id: unknown, at: unknown) => {
+    const o = (at && typeof at === 'object' ? at : {}) as Partial<RemoveLines>
+    if (!isId(id) || (o.track !== 'me' && o.track !== 'them') || !Number.isInteger(o.startMs)) return 'failed'
+    return removeLines(id, { track: o.track, startMs: o.startMs!, toEnd: o.toEnd === true }, {
+      store, dirOf: id => join(userDataDir(), 'meetings', id),
+      busy: id => resumingId === id || stopSavePending(id) || ['waiting', 'writing'].includes(notes.view(id).status),
+      settle: async id => { await rejoined; await recordingFinished(id); await transcriptFinished(id); await voices.settled(id) },
+      silence: silenceAudio,
+      removed: id => {
+        win?.webContents.send('transcript:replaced', id)
+        sendWidgetTranscript('transcript:speakers', id)
+        void indexer.changed(id); notes.refresh(id)
+      },
+      rewrite: id => { void notes.writeAgain(id) },
+    })
   })
   // summaries by hand: no summary is coming to delete the recording after, so it goes once the voices are told apart
   const removeUnsummarized = (id: string) => { if (store.meeting(id)?.summaryManual) void removeRecording(id, true) }

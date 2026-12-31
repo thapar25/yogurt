@@ -1372,5 +1372,11 @@
   "Download and switch": "Descarcă și comută",
   "Switching downloads {name} ({size}) to this Mac.": "Comutarea descarcă {name} ({size}) pe acest Mac.",
   "Then {name} ({size}) downloads in the background.": "Apoi {name} ({size}) se descarcă în fundal.",
-  "Switching downloads {name} ({size}) to this PC.": "Comutarea descarcă {name} ({size}) pe acest PC."
+  "Switching downloads {name} ({size}) to this PC.": "Comutarea descarcă {name} ({size}) pe acest PC.",
+  "Remove this line": "Elimină acest rând",
+  "Remove from here to the end": "Elimină de aici până la final",
+  "Remove everything from {time}?": "Elimini totul de la {time}?",
+  "The words and their audio are deleted for good, and the summary is written again.": "Cuvintele și sunetul lor se șterg definitiv, iar rezumatul este scris din nou.",
+  "Yogurt couldn't remove this. Try again once the summary is finished.": "Yogurt nu a putut elimina asta. Încearcă din nou după ce rezumatul e gata.",
+  "Your summary was edited by hand, so it stays as it is.": "Rezumatul a fost editat manual, așa că rămâne neschimbat."
 }

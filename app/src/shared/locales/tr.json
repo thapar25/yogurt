@@ -1298,5 +1298,11 @@
   "Download and switch": "İndir ve geç",
   "Switching downloads {name} ({size}) to this Mac.": "Geçiş, {name} ({size}) modelini bu Mac’e indirir.",
   "Then {name} ({size}) downloads in the background.": "Ardından {name} ({size}) arka planda iner.",
-  "Switching downloads {name} ({size}) to this PC.": "Geçiş, {name} ({size}) modelini bu bilgisayara indirir."
+  "Switching downloads {name} ({size}) to this PC.": "Geçiş, {name} ({size}) modelini bu bilgisayara indirir.",
+  "Remove this line": "Bu satırı kaldır",
+  "Remove from here to the end": "Buradan sonuna kadar kaldır",
+  "Remove everything from {time}?": "{time} sonrasındaki her şey kaldırılsın mı?",
+  "The words and their audio are deleted for good, and the summary is written again.": "Sözler ve sesleri kalıcı olarak silinir, özet yeniden yazılır.",
+  "Yogurt couldn't remove this. Try again once the summary is finished.": "Yogurt bunu kaldıramadı. Özet tamamlandığında tekrar deneyin.",
+  "Your summary was edited by hand, so it stays as it is.": "Özetiniz elle düzenlendiği için olduğu gibi kalır."
 }

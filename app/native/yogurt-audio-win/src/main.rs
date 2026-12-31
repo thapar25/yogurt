@@ -46,7 +46,7 @@ fn testing() -> bool {
     std::env::var("YOGURT_AUDIO_TEST").as_deref() == Ok("1")
 }
 
-const USAGE: &str = "usage: yogurt-audio record --dir DIR [--part N --start-ms X] [--mic ID] [--speech LOCALE] | join --dir DIR | inspect --dir DIR | compact --dir DIR --out STAGING | decode FILE | mic-devices | speech-locales | speech-install LOCALE";
+const USAGE: &str = "usage: yogurt-audio record --dir DIR [--part N --start-ms X] [--mic ID] [--speech LOCALE] | join --dir DIR | inspect --dir DIR | silence --dir DIR [--me FROM-TO,...] [--them FROM-TO,...] | compact --dir DIR --out STAGING | decode FILE | mic-devices | speech-locales | speech-install LOCALE";
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
@@ -58,7 +58,7 @@ fn main() {
         "mic-devices" => mic_devices(),
         "writer-probe" => writer_probe(&args),
         "decode" if args.len() >= 3 => decode(&args[2]),
-        "record" | "join" | "inspect" | "compact" if args.len() >= 4 => {
+        "record" | "join" | "inspect" | "silence" | "compact" if args.len() >= 4 => {
             let Some(dir) = arg_value(&args, "--dir") else { fail(USAGE) };
             let dir = PathBuf::from(dir);
             match cmd {
@@ -66,6 +66,11 @@ fn main() {
                     Ok(j) => println!("{j}"),
                     Err(e) => fail(&e),
                 },
+                "silence" => {
+                    let of = |k: &str| arg_value(&args, k).map_or(Some(Vec::new()), |v| ranges(&v));
+                    let (Some(me), Some(them)) = (of("--me"), of("--them")) else { fail(USAGE) };
+                    if let Err(e) = join::silence(&dir, &[("me", me), ("them", them)]) { fail(&e) }
+                }
                 // Ogg Opus at 20 kb/s is already compact
                 "compact" => println!("null"),
                 "join" => {
@@ -77,6 +82,15 @@ fn main() {
         }
         _ => fail(USAGE),
     }
+}
+
+/// "1000-2500,4000-9000" in ms
+fn ranges(s: &str) -> Option<Vec<(f64, f64)>> {
+    s.split(',').map(|r| {
+        let (a, b) = r.split_once('-')?;
+        let (a, b): (f64, f64) = (a.parse().ok()?, b.parse().ok()?);
+        (a < b).then_some((a, b))
+    }).collect()
 }
 
 /// A recording made before the speech model was in, transcribed later (#30): the file as 16 kHz mono f32

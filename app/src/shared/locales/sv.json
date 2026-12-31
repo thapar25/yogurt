@@ -1346,5 +1346,11 @@
   "Download and switch": "Ladda ned och byt",
   "Switching downloads {name} ({size}) to this Mac.": "Bytet laddar ned {name} ({size}) till den här Macen.",
   "Then {name} ({size}) downloads in the background.": "Sedan laddas {name} ({size}) ned i bakgrunden.",
-  "Switching downloads {name} ({size}) to this PC.": "Bytet laddar ned {name} ({size}) till den här datorn."
+  "Switching downloads {name} ({size}) to this PC.": "Bytet laddar ned {name} ({size}) till den här datorn.",
+  "Remove this line": "Ta bort den här raden",
+  "Remove from here to the end": "Ta bort härifrån till slutet",
+  "Remove everything from {time}?": "Ta bort allt från {time}?",
+  "The words and their audio are deleted for good, and the summary is written again.": "Orden och deras ljud raderas för alltid, och sammanfattningen skrivs om.",
+  "Yogurt couldn't remove this. Try again once the summary is finished.": "Yogurt kunde inte ta bort detta. Försök igen när sammanfattningen är klar.",
+  "Your summary was edited by hand, so it stays as it is.": "Din sammanfattning är redigerad för hand, så den förblir som den är."
 }

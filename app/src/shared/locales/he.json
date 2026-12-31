@@ -1358,5 +1358,11 @@
   "Download and switch": "הורדה ומעבר",
   "Switching downloads {name} ({size}) to this Mac.": "המעבר יוריד את {name} ‏({size}) ל-Mac הזה.",
   "Then {name} ({size}) downloads in the background.": "אחר כך {name} ‏({size}) יורד ברקע.",
-  "Switching downloads {name} ({size}) to this PC.": "המעבר יוריד את {name} ‏({size}) למחשב הזה."
+  "Switching downloads {name} ({size}) to this PC.": "המעבר יוריד את {name} ‏({size}) למחשב הזה.",
+  "Remove this line": "הסרת השורה הזו",
+  "Remove from here to the end": "הסרה מכאן ועד הסוף",
+  "Remove everything from {time}?": "להסיר הכול החל מ־{time}?",
+  "The words and their audio are deleted for good, and the summary is written again.": "המילים והשמע שלהן נמחקים לצמיתות, והסיכום נכתב מחדש.",
+  "Yogurt couldn't remove this. Try again once the summary is finished.": "Yogurt לא הצליחה להסיר את זה. נסו שוב כשהסיכום יסתיים.",
+  "Your summary was edited by hand, so it stays as it is.": "הסיכום נערך ידנית, ולכן הוא נשאר כפי שהוא."
 }

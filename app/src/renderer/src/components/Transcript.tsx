@@ -14,6 +14,7 @@ import { t } from '../../../shared/i18n'
 import { useLanguage } from '../i18n'
 import { transcriptRowKey, transcriptSpeaker, bubbles, clock, echoRuns, lineAt, recentRuns, stableKeys, turns, withLive, type LiveSaid } from '../../../shared/transcript'
 import { TranscriptFind } from './TranscriptFind'
+import { TranscriptRemove, type RemoveAt } from './TranscriptRemove'
 import { readClean } from '../../../shared/cleanRead'
 import { copyAsShown } from '../transcriptCopy'
 import { Player, type PlayerHandle } from './Player'
@@ -434,6 +435,18 @@ export function Transcript({ id, notice, processing=false, replacing=false, reco
     else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); follow(); player.current?.playFrom(lines[i].startMs) }
   }
 
+  // a finished transcript's line, right-clicked: remove it, or everything after it
+  const [removing, setRemoving] = useState<RemoveAt>()
+  useEffect(() => { setRemoving(undefined) }, [id, recording, processing])
+  const closeRemove = useCallback(() => setRemoving(undefined), [])
+  const onLineMenu = (e: MouseEvent) => {
+    const row = (e.target as HTMLElement).closest?.<HTMLElement>('[data-testid="transcript-line"]')
+    const line = row && lines.find((l) => key(l) === row.dataset.key)
+    if (!line || recording || processing || window.getSelection()?.toString()) return
+    e.preventDefault()
+    setRemoving({ x: e.clientX, y: e.clientY, line: { track: line.track, startMs: line.startMs } })
+  }
+
   const grouped = useMemo(() => timeline.map((run, i) => ({ ...run, k: key(run.lines[0]), rowKey: transcriptRowKey(run.lines[0].track, timeline[i - 1]?.lines.at(-1)) })), [timeline])
   const drawn = useMemo(() => (recording && !showAll ? recentRuns(grouped, LIVE_LINES, LIVE_STEP) : { runs: grouped, earlier: 0 }), [grouped, recording, showAll])
   const find = useCallback((open: boolean) => {
@@ -456,7 +469,7 @@ export function Transcript({ id, notice, processing=false, replacing=false, reco
   } : undefined} onTime={onTime} onPlaying={setAudioOn} onBusy={on => visibility.current?.pin(on)} /></div>
 
   return (
-    <Surface style={{ '--playback-inset': `${playbackInset}px` } as CSSProperties} data-testid="transcript-panel" aria-label={t('Transcript')} onKeyDown={(e) => { if (!inline && e.key === 'Escape') { e.stopPropagation(); onClose?.() } }}
+    <Surface onContextMenu={onLineMenu} style={{ '--playback-inset': `${playbackInset}px` } as CSSProperties} data-testid="transcript-panel" aria-label={t('Transcript')} onKeyDown={(e) => { if (!inline && e.key === 'Escape') { e.stopPropagation(); onClose?.() } }}
       className={inline ? 'transcript-inline' : 'chat-in pointer-events-auto absolute inset-x-0 bottom-1 z-20 mx-auto flex h-[min(44vh,480px)] w-[min(720px,calc(100%-48px))] flex-col rounded-xl border border-line bg-float shadow-[var(--shadow)]'}>
       <TranscriptFind key={id} lines={lines} list={list} active={active} pageScroll={!!scroll} playbackInset={playbackInset} beforeScroll={() => visibility.current?.programmatic()} onFinding={find} toolbar={toolbar} onClose={!inline ? onClose : undefined} />
       <div className="transcript-scroll-wrap relative flex min-h-0 flex-1 flex-col">
@@ -508,6 +521,7 @@ export function Transcript({ id, notice, processing=false, replacing=false, reco
         {floating ? createPortal(latest, floating) : latest}
       </div>
       {floating ? createPortal(playback, floating) : playback}
+      {removing && <TranscriptRemove id={id} at={removing} onClose={closeRemove} />}
     </Surface>
   )
 }

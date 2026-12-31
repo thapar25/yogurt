@@ -1396,5 +1396,11 @@
   "Download and switch": "Завантажити й перемкнути",
   "Switching downloads {name} ({size}) to this Mac.": "Перемикання завантажить {name} ({size}) на цей Mac.",
   "Then {name} ({size}) downloads in the background.": "Потім у фоні завантажиться {name} ({size}).",
-  "Switching downloads {name} ({size}) to this PC.": "Перемикання завантажить {name} ({size}) на цей ПК."
+  "Switching downloads {name} ({size}) to this PC.": "Перемикання завантажить {name} ({size}) на цей ПК.",
+  "Remove this line": "Вилучити цей рядок",
+  "Remove from here to the end": "Вилучити звідси й до кінця",
+  "Remove everything from {time}?": "Вилучити все від {time}?",
+  "The words and their audio are deleted for good, and the summary is written again.": "Слова та їхній звук видаляються назавжди, а підсумок пишеться заново.",
+  "Yogurt couldn't remove this. Try again once the summary is finished.": "Yogurt не вдалося це вилучити. Спробуйте ще раз, коли підсумок буде готовий.",
+  "Your summary was edited by hand, so it stays as it is.": "Підсумок змінено вручну, тому він лишається як є."
 }

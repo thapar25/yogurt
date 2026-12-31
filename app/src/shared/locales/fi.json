@@ -1349,5 +1349,11 @@
   "Download and switch": "Lataa ja vaihda",
   "Switching downloads {name} ({size}) to this Mac.": "Vaihto lataa tälle Macille mallin {name} ({size}).",
   "Then {name} ({size}) downloads in the background.": "Sen jälkeen {name} ({size}) latautuu taustalla.",
-  "Switching downloads {name} ({size}) to this PC.": "Vaihto lataa tälle tietokoneelle mallin {name} ({size})."
+  "Switching downloads {name} ({size}) to this PC.": "Vaihto lataa tälle tietokoneelle mallin {name} ({size}).",
+  "Remove this line": "Poista tämä rivi",
+  "Remove from here to the end": "Poista tästä loppuun",
+  "Remove everything from {time}?": "Poistetaanko kaikki kohdasta {time}?",
+  "The words and their audio are deleted for good, and the summary is written again.": "Sanat ja niiden ääni poistetaan pysyvästi, ja yhteenveto kirjoitetaan uudelleen.",
+  "Yogurt couldn't remove this. Try again once the summary is finished.": "Yogurt ei voinut poistaa tätä. Yritä uudelleen, kun yhteenveto on valmis.",
+  "Your summary was edited by hand, so it stays as it is.": "Yhteenvetoa on muokattu käsin, joten se pysyy ennallaan."
 }

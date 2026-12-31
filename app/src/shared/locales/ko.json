@@ -1268,5 +1268,11 @@
   "Download and switch": "다운로드하고 전환",
   "Switching downloads {name} ({size}) to this Mac.": "전환하면 이 Mac에 {name}({size})이(가) 다운로드돼요.",
   "Then {name} ({size}) downloads in the background.": "그다음 {name}({size})이(가) 백그라운드에서 다운로드돼요.",
-  "Switching downloads {name} ({size}) to this PC.": "전환하면 이 PC에 {name}({size})이(가) 다운로드돼요."
+  "Switching downloads {name} ({size}) to this PC.": "전환하면 이 PC에 {name}({size})이(가) 다운로드돼요.",
+  "Remove this line": "이 줄 삭제",
+  "Remove from here to the end": "여기부터 끝까지 삭제",
+  "Remove everything from {time}?": "{time}부터 모두 삭제할까요?",
+  "The words and their audio are deleted for good, and the summary is written again.": "말과 오디오가 영구적으로 삭제되고 요약이 다시 작성됩니다.",
+  "Yogurt couldn't remove this. Try again once the summary is finished.": "Yogurt에서 삭제하지 못했습니다. 요약이 끝난 후 다시 시도하세요.",
+  "Your summary was edited by hand, so it stays as it is.": "요약을 직접 수정했으므로 그대로 유지됩니다."
 }

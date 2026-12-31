@@ -66,6 +66,46 @@ fn duration_ms(p: &Path) -> Option<f64> {
     oggopus::info(p).map(|i| i.duration_ms)
 }
 
+/// Stretches of the two recordings made silent for good. Both new files are written and checked before either replaces
+/// its recording, so a failure leaves the recordings as they were.
+pub fn silence(dir: &Path, tracks: &[(&str, Vec<(f64, f64)>)]) -> Result<(), String> {
+    if TRACKS.iter().any(|t| parts_of(t, dir).iter().any(|p| p.0 > 0)) {
+        return Err("silence: recording still has unjoined parts".into());
+    }
+    let mut done: Vec<(PathBuf, PathBuf)> = Vec::new();
+    let r = (|| {
+        for (name, ranges) in tracks {
+            let file = dir.join(format!("{name}.ogg"));
+            if ranges.is_empty() || !file.exists() {
+                continue;
+            }
+            let tmp = dir.join(format!("{name}.joined.ogg"));
+            done.push((tmp.clone(), file.clone()));
+            oggopus::silence(&file, ranges, &tmp).map_err(|e| format!("silence: {name}: {e}"))?;
+            let (was, now) = (duration_ms(&file), oggopus::intact(&tmp));
+            if !matches!((was, now), (Some(a), Some(b)) if (a - b).abs() <= 1.0) {
+                return Err(format!("silence: {name}: the new file is {now:?} ms, the recording {was:?}"));
+            }
+        }
+        for (tmp, file) in &done {
+            // the player may still be reading it for a moment
+            let mut tries = 0;
+            while let Err(e) = fs::rename(tmp, file) {
+                tries += 1;
+                if tries == 20 {
+                    return Err(format!("silence: can't write {}: {e}", file.display()));
+                }
+                std::thread::sleep(std::time::Duration::from_millis(100));
+            }
+        }
+        Ok(())
+    })();
+    for (tmp, _) in &done {
+        let _ = fs::remove_file(tmp);
+    }
+    r
+}
+
 /// One file per track on meeting time. Exit code 0 when everything that had parts was joined.
 pub fn join(dir: &Path) -> i32 {
     let mut failed = false;

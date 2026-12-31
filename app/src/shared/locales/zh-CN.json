@@ -1268,5 +1268,11 @@
   "Download and switch": "下载并切换",
   "Switching downloads {name} ({size}) to this Mac.": "切换会将 {name}（{size}）下载到这台 Mac。",
   "Then {name} ({size}) downloads in the background.": "然后会在后台下载 {name}（{size}）。",
-  "Switching downloads {name} ({size}) to this PC.": "切换会将 {name}（{size}）下载到这台电脑。"
+  "Switching downloads {name} ({size}) to this PC.": "切换会将 {name}（{size}）下载到这台电脑。",
+  "Remove this line": "移除这一行",
+  "Remove from here to the end": "从这里移除到结尾",
+  "Remove everything from {time}?": "移除 {time} 之后的所有内容？",
+  "The words and their audio are deleted for good, and the summary is written again.": "文字及其音频将被永久删除，摘要会重新撰写。",
+  "Yogurt couldn't remove this. Try again once the summary is finished.": "Yogurt 无法移除此内容。请在摘要完成后重试。",
+  "Your summary was edited by hand, so it stays as it is.": "你手动编辑过摘要，因此它保持不变。"
 }

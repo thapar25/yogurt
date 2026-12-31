@@ -1349,5 +1349,11 @@
   "Download and switch": "Λήψη και εναλλαγή",
   "Switching downloads {name} ({size}) to this Mac.": "Με την εναλλαγή γίνεται λήψη του {name} ({size}) σε αυτό το Mac.",
   "Then {name} ({size}) downloads in the background.": "Έπειτα γίνεται λήψη του {name} ({size}) στο παρασκήνιο.",
-  "Switching downloads {name} ({size}) to this PC.": "Με την εναλλαγή γίνεται λήψη του {name} ({size}) σε αυτόν τον υπολογιστή."
+  "Switching downloads {name} ({size}) to this PC.": "Με την εναλλαγή γίνεται λήψη του {name} ({size}) σε αυτόν τον υπολογιστή.",
+  "Remove this line": "Αφαίρεση αυτής της γραμμής",
+  "Remove from here to the end": "Αφαίρεση από εδώ έως το τέλος",
+  "Remove everything from {time}?": "Αφαίρεση όλων από {time};",
+  "The words and their audio are deleted for good, and the summary is written again.": "Οι λέξεις και ο ήχος τους διαγράφονται οριστικά και η σύνοψη γράφεται ξανά.",
+  "Yogurt couldn't remove this. Try again once the summary is finished.": "Το Yogurt δεν μπόρεσε να το αφαιρέσει. Δοκιμάστε ξανά όταν ολοκληρωθεί η σύνοψη.",
+  "Your summary was edited by hand, so it stays as it is.": "Η σύνοψή σας έχει υποστεί επεξεργασία, οπότε μένει ως έχει."
 }

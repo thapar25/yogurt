@@ -754,5 +754,11 @@
   "In {settings}, set the Globe key to “Do Nothing”.": "In {settings}, set the Globe key to “Do Nothing”.",
   "Keyboard settings": "Keyboard settings",
   "Turn on Yogurt": "Turn on Yogurt",
-  "If it’s missing, drag the icon into the list.": "If it’s missing, drag the icon into the list."
+  "If it’s missing, drag the icon into the list.": "If it’s missing, drag the icon into the list.",
+  "Remove this line": "Remove this line",
+  "Remove from here to the end": "Remove from here to the end",
+  "Remove everything from {time}?": "Remove everything from {time}?",
+  "The words and their audio are deleted for good, and the summary is written again.": "The words and their audio are deleted for good, and the summary is written again.",
+  "Yogurt couldn't remove this. Try again once the summary is finished.": "Yogurt couldn't remove this. Try again once the summary is finished.",
+  "Your summary was edited by hand, so it stays as it is.": "Your summary was edited by hand, so it stays as it is."
 }

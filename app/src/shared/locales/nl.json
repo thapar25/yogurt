@@ -1346,5 +1346,11 @@
   "Download and switch": "Downloaden en overschakelen",
   "Switching downloads {name} ({size}) to this Mac.": "Overschakelen downloadt {name} ({size}) naar deze Mac.",
   "Then {name} ({size}) downloads in the background.": "Daarna downloadt {name} ({size}) op de achtergrond.",
-  "Switching downloads {name} ({size}) to this PC.": "Overschakelen downloadt {name} ({size}) naar deze pc."
+  "Switching downloads {name} ({size}) to this PC.": "Overschakelen downloadt {name} ({size}) naar deze pc.",
+  "Remove this line": "Deze regel verwijderen",
+  "Remove from here to the end": "Vanaf hier tot het einde verwijderen",
+  "Remove everything from {time}?": "Alles vanaf {time} verwijderen?",
+  "The words and their audio are deleted for good, and the summary is written again.": "De woorden en hun audio worden definitief verwijderd en de samenvatting wordt opnieuw geschreven.",
+  "Yogurt couldn't remove this. Try again once the summary is finished.": "Yogurt kon dit niet verwijderen. Probeer het opnieuw als de samenvatting klaar is.",
+  "Your summary was edited by hand, so it stays as it is.": "Je samenvatting is handmatig bewerkt en blijft daarom zoals die is."
 }

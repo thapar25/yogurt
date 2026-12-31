@@ -1343,5 +1343,11 @@
   "Download and switch": "Download og skift",
   "Switching downloads {name} ({size}) to this Mac.": "Når du skifter, downloades {name} ({size}) til denne Mac.",
   "Then {name} ({size}) downloads in the background.": "Derefter downloades {name} ({size}) i baggrunden.",
-  "Switching downloads {name} ({size}) to this PC.": "Når du skifter, downloades {name} ({size}) til denne pc."
+  "Switching downloads {name} ({size}) to this PC.": "Når du skifter, downloades {name} ({size}) til denne pc.",
+  "Remove this line": "Fjern denne linje",
+  "Remove from here to the end": "Fjern herfra til slutningen",
+  "Remove everything from {time}?": "Fjern alt fra {time}?",
+  "The words and their audio are deleted for good, and the summary is written again.": "Ordene og deres lyd slettes for altid, og resuméet skrives igen.",
+  "Yogurt couldn't remove this. Try again once the summary is finished.": "Yogurt kunne ikke fjerne det. Prøv igen, når resuméet er færdigt.",
+  "Your summary was edited by hand, so it stays as it is.": "Dit resumé er redigeret i hånden, så det forbliver, som det er."
 }

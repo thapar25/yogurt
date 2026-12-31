@@ -1405,5 +1405,11 @@
   "Download and switch": "Stáhnout a přepnout",
   "Switching downloads {name} ({size}) to this Mac.": "Přepnutím se do tohoto Macu stáhne {name} ({size}).",
   "Then {name} ({size}) downloads in the background.": "Potom se na pozadí stáhne {name} ({size}).",
-  "Switching downloads {name} ({size}) to this PC.": "Přepnutím se do tohoto počítače stáhne {name} ({size})."
+  "Switching downloads {name} ({size}) to this PC.": "Přepnutím se do tohoto počítače stáhne {name} ({size}).",
+  "Remove this line": "Odstranit tento řádek",
+  "Remove from here to the end": "Odstranit odtud až do konce",
+  "Remove everything from {time}?": "Odstranit vše od {time}?",
+  "The words and their audio are deleted for good, and the summary is written again.": "Slova i jejich zvuk se trvale smažou a souhrn se napíše znovu.",
+  "Yogurt couldn't remove this. Try again once the summary is finished.": "Yogurt to nemohl odstranit. Zkuste to znovu, až bude souhrn hotový.",
+  "Your summary was edited by hand, so it stays as it is.": "Souhrn byl ručně upraven, proto zůstává beze změny."
 }

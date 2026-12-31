@@ -1298,5 +1298,11 @@
   "Download and switch": "Letöltés és váltás",
   "Switching downloads {name} ({size}) to this Mac.": "Váltáskor a(z) {name} ({size}) letöltődik erre a Macre.",
   "Then {name} ({size}) downloads in the background.": "Utána a(z) {name} ({size}) a háttérben töltődik le.",
-  "Switching downloads {name} ({size}) to this PC.": "Váltáskor a(z) {name} ({size}) letöltődik erre a gépre."
+  "Switching downloads {name} ({size}) to this PC.": "Váltáskor a(z) {name} ({size}) letöltődik erre a gépre.",
+  "Remove this line": "Sor eltávolítása",
+  "Remove from here to the end": "Eltávolítás innen a végéig",
+  "Remove everything from {time}?": "Eltávolítasz mindent innentől: {time}?",
+  "The words and their audio are deleted for good, and the summary is written again.": "A szavak és a hangjuk végleg törlődnek, az összefoglaló pedig újra elkészül.",
+  "Yogurt couldn't remove this. Try again once the summary is finished.": "A Yogurt ezt nem tudta eltávolítani. Próbáld újra, ha elkészült az összefoglaló.",
+  "Your summary was edited by hand, so it stays as it is.": "Az összefoglalót kézzel szerkesztetted, ezért változatlan marad."
 }

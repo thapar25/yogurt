@@ -229,6 +229,15 @@ export function joinParts(meetingDir: string): Promise<void> {
   })
 }
 
+/** Makes stretches of a finished recording silent for good, in ms of meeting time (native join.rs silence; Windows only) */
+export function silenceAudio(meetingDir: string, ranges: Record<'me' | 'them', Array<[number, number]>>): Promise<void> {
+  if (isFake()) return Promise.resolve()
+  const args = (['me', 'them'] as const).flatMap((t) => (ranges[t].length ? [`--${t}`, ranges[t].map(([a, b]) => `${Math.floor(a)}-${Math.ceil(b)}`).join(',')] : []))
+  return new Promise((resolve, reject) => {
+    execFile(audioHelperPath(), ['silence', '--dir', meetingDir, ...args], { timeout: 60_000, windowsHide: true }, (error, _out, stderr) => (error ? reject(new Error(stderr.trim() || error.message)) : resolve()))
+  })
+}
+
 /** Finish any retained parts, then read the real audio end before an explicit append session. */
 export async function prepareAppend(meetingDir: string): Promise<{ part: number; startMs: number }> {
   mkdirSync(meetingDir, { recursive: true })

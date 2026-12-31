@@ -1427,5 +1427,11 @@
   "Download and switch": "تنزيل والتبديل",
   "Switching downloads {name} ({size}) to this Mac.": "سيؤدي التبديل إلى تنزيل {name} ({size}) على هذا الـ Mac.",
   "Then {name} ({size}) downloads in the background.": "ثم يُنزَّل {name} ({size}) في الخلفية.",
-  "Switching downloads {name} ({size}) to this PC.": "سيؤدي التبديل إلى تنزيل {name} ({size}) على هذا الكمبيوتر."
+  "Switching downloads {name} ({size}) to this PC.": "سيؤدي التبديل إلى تنزيل {name} ({size}) على هذا الكمبيوتر.",
+  "Remove this line": "إزالة هذا السطر",
+  "Remove from here to the end": "إزالة من هنا حتى النهاية",
+  "Remove everything from {time}?": "إزالة كل شيء بدءًا من {time}؟",
+  "The words and their audio are deleted for good, and the summary is written again.": "تُحذف الكلمات وصوتها نهائيًا، ويُكتب الملخص من جديد.",
+  "Yogurt couldn't remove this. Try again once the summary is finished.": "تعذّر على Yogurt إزالة هذا. حاول مجددًا بعد انتهاء الملخص.",
+  "Your summary was edited by hand, so it stays as it is.": "عُدّل ملخصك يدويًا، لذا يبقى كما هو."
 }

@@ -258,6 +258,41 @@ pub fn stitch(parts: &[(Part, i64)], path: &Path) -> io::Result<()> {
     file.sync_all()
 }
 
+/// A packet of silence of `samples` (a whole 2.5, 5, 10 or 20 ms): CELT's silence flag and nothing else
+fn hush(samples: i64) -> [u8; 3] {
+    [match samples { 120 => 0xe0, 240 => 0xe8, 480 => 0xf0, _ => 0xf8 }, 0xff, 0xfe]
+}
+
+/// The file with stretches of it made silent, [from, to) in ms: each packet that holds any of a stretch is replaced by a
+/// silent one of the same length, and every other packet stays byte for byte, so nothing moves in time. The sound that
+/// was there is not in the new file.
+pub fn silence(path: &Path, ranges: &[(f64, f64)], to: &Path) -> io::Result<()> {
+    let part = Part::read(path).ok_or_else(|| io::Error::other("not a recording this can edit"))?;
+    let mut pages = PageWriter::new(serial());
+    pages.add(&head(part.preskip as u16));
+    let mut bytes = pages.page(0, ogg::BOS);
+    pages.add(&tags());
+    bytes.extend(pages.page(0, 0));
+    let mut out = Stitched { pages, bytes, at: 0 };
+    for (p, n) in &part.packets {
+        let (a, b) = ((out.at - part.preskip) as f64 / 48.0, (out.at + n - part.preskip) as f64 / 48.0);
+        if !ranges.iter().any(|r| a < r.1 && b > r.0) {
+            out.put(p, *n);
+            continue;
+        }
+        let mut left = *n;
+        while left > 0 {
+            let step = [960, 480, 240, 120].into_iter().find(|s| *s <= left).ok_or_else(|| io::Error::other("odd packet"))?;
+            out.put(&hush(step), step);
+            left -= step;
+        }
+    }
+    out.bytes.extend(out.pages.page(part.end, ogg::EOS));
+    let mut file = File::create(to)?;
+    file.write_all(&out.bytes)?;
+    file.sync_all()
+}
+
 /// A joined file checked as it is on disk, without decoding it (an hour decodes in seconds, this reads it in a blink):
 /// every byte belongs to a page whose checksum holds, the stream has its headers and its end, and every packet is
 /// Opus that together hold the audio the last page names. Its length in ms.
@@ -356,6 +391,29 @@ mod tests {
         let i = info(&path).unwrap();
         assert_eq!(i.duration_ms, (96_000 - preskip) as f64 / 48.0);
         assert_eq!(decode(&path, |_| true), Some(96_000 - preskip));
+    }
+
+    #[test]
+    fn a_silenced_stretch_is_silent_and_the_rest_stays_where_it_was() {
+        let dir = std::env::temp_dir().join(format!("yogurt-hush-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let (a, b) = (dir.join("a.ogg"), dir.join("b.ogg"));
+        let mut w = OpusWriter::create(&a, true).unwrap();
+        w.write(&tone(48_000 * 4)).unwrap();
+        w.finish().unwrap();
+        silence(&a, &[(1000.0, 2000.0), (3500.0, 1e12)], &b).unwrap();
+        let read = |p: &Path| { let mut v = Vec::new(); decode(p, |s| { v.extend_from_slice(s); true }).unwrap(); v };
+        let (was, now) = (read(&a), read(&b));
+        assert_eq!(was.len(), now.len());
+        assert!((intact(&b).unwrap() - 4000.0).abs() < 0.1);
+        let rms = |v: &[f32], from: usize, to: usize| { let s = &v[from * 48..to * 48]; (s.iter().map(|x| x * x).sum::<f32>() / s.len() as f32).sqrt() };
+        // the first few ms fade out of what came before
+        assert!(rms(&now, 1030, 2000) < 1e-3, "{}", rms(&now, 1030, 2000));
+        assert!(rms(&now, 3530, 4000) < 1e-3);
+        for (from, to) in [(0, 970), (2100, 3470)] {
+            assert!((rms(&now, from, to) - rms(&was, from, to)).abs() < 0.01);
+        }
+        std::fs::remove_dir_all(&dir).ok();
     }
 
     #[test]

@@ -1268,5 +1268,11 @@
   "Download and switch": "ダウンロードして切り替える",
   "Switching downloads {name} ({size}) to this Mac.": "切り替えると、{name}（{size}）がこのMacにダウンロードされます。",
   "Then {name} ({size}) downloads in the background.": "その後、{name}（{size}）がバックグラウンドでダウンロードされます。",
-  "Switching downloads {name} ({size}) to this PC.": "切り替えると、{name}（{size}）がこのPCにダウンロードされます。"
+  "Switching downloads {name} ({size}) to this PC.": "切り替えると、{name}（{size}）がこのPCにダウンロードされます。",
+  "Remove this line": "この行を削除",
+  "Remove from here to the end": "ここから最後まで削除",
+  "Remove everything from {time}?": "{time} 以降をすべて削除しますか？",
+  "The words and their audio are deleted for good, and the summary is written again.": "言葉とその音声は完全に削除され、要約が書き直されます。",
+  "Yogurt couldn't remove this. Try again once the summary is finished.": "Yogurt は削除できませんでした。要約の完了後にもう一度お試しください。",
+  "Your summary was edited by hand, so it stays as it is.": "要約は手動で編集されているため、そのまま残ります。"
 }

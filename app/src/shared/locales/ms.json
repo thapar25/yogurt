@@ -1268,5 +1268,11 @@
   "Download and switch": "Muat turun dan tukar",
   "Switching downloads {name} ({size}) to this Mac.": "Menukar akan memuat turun {name} ({size}) ke Mac ini.",
   "Then {name} ({size}) downloads in the background.": "Kemudian {name} ({size}) dimuat turun di latar belakang.",
-  "Switching downloads {name} ({size}) to this PC.": "Menukar akan memuat turun {name} ({size}) ke PC ini."
+  "Switching downloads {name} ({size}) to this PC.": "Menukar akan memuat turun {name} ({size}) ke PC ini.",
+  "Remove this line": "Alih keluar baris ini",
+  "Remove from here to the end": "Alih keluar dari sini hingga akhir",
+  "Remove everything from {time}?": "Alih keluar semuanya dari {time}?",
+  "The words and their audio are deleted for good, and the summary is written again.": "Kata-kata dan audionya dipadamkan selama-lamanya, dan ringkasan ditulis semula.",
+  "Yogurt couldn't remove this. Try again once the summary is finished.": "Yogurt tidak dapat mengalih keluarnya. Cuba lagi setelah ringkasan selesai.",
+  "Your summary was edited by hand, so it stays as it is.": "Ringkasan anda telah disunting sendiri, jadi ia kekal seperti sedia ada."
 }

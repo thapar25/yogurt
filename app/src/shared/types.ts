@@ -29,6 +29,9 @@ export type OnboardingPlan = { granola?: boolean; intro: boolean; steps: Onboard
   finish?: boolean }
 /** a permission still off after the first run, for home's Finish setup */
 export type MissingPermission = { kind: PermissionKind; status: Access; essential: boolean }
+/** The line to remove, by its side and start; toEnd: it and everything after it, on both sides */
+export type RemoveLines = { track: 'me' | 'them'; startMs: number; toEnd: boolean }
+export type RemoveLinesResult = 'removed' | /** the person edited the summary, so it was not written again */ 'removed-summary-kept' | 'busy' | 'failed'
 export type DeleteRecordingResult = 'deleted' | 'missing' | 'recording' | 'not-transcribed' | 'kept' | 'failed'
 
 export type Theme = 'light' | 'dark' | 'system'
@@ -178,6 +181,8 @@ export type YogurtApi = {
     get(meetingId: string, o?: { hidden?: boolean; last?: number }): Promise<Segment[]>
     /** brings hidden lines back: the ones given, or all of the meeting's */
     restore(meetingId: string, ids?: number[]): Promise<void>
+    /** deletes a line's words and sound for good, or everything from it to the end; the summary is written again */
+    remove(meetingId: string, at: RemoveLines): Promise<RemoveLinesResult>
     /** each line as it is saved (a me line a couple of seconds after it was said); returns the way to stop listening */
     onSegment(cb: (s: Omit<Segment, 'id'>) => void): () => void
     /** the meeting's saved lines changed (names from the call after it, echo lines shown again): read them again with get */

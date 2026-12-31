@@ -1268,5 +1268,11 @@
   "Download and switch": "Tải xuống và chuyển",
   "Switching downloads {name} ({size}) to this Mac.": "Khi chuyển, {name} ({size}) sẽ được tải xuống máy Mac này.",
   "Then {name} ({size}) downloads in the background.": "Sau đó {name} ({size}) sẽ tải xuống trong nền.",
-  "Switching downloads {name} ({size}) to this PC.": "Khi chuyển, {name} ({size}) sẽ được tải xuống máy tính này."
+  "Switching downloads {name} ({size}) to this PC.": "Khi chuyển, {name} ({size}) sẽ được tải xuống máy tính này.",
+  "Remove this line": "Xóa dòng này",
+  "Remove from here to the end": "Xóa từ đây đến hết",
+  "Remove everything from {time}?": "Xóa mọi thứ từ {time}?",
+  "The words and their audio are deleted for good, and the summary is written again.": "Lời nói và âm thanh bị xóa vĩnh viễn, và bản tóm tắt được viết lại.",
+  "Yogurt couldn't remove this. Try again once the summary is finished.": "Yogurt không thể xóa phần này. Hãy thử lại khi bản tóm tắt hoàn tất.",
+  "Your summary was edited by hand, so it stays as it is.": "Bản tóm tắt đã được sửa thủ công nên được giữ nguyên."
 }

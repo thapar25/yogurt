@@ -1325,5 +1325,11 @@
   "Download and switch": "I-download at lumipat",
   "Switching downloads {name} ({size}) to this Mac.": "Kapag lumipat, mada-download ang {name} ({size}) sa Mac na ito.",
   "Then {name} ({size}) downloads in the background.": "Pagkatapos, mada-download ang {name} ({size}) sa background.",
-  "Switching downloads {name} ({size}) to this PC.": "Kapag lumipat, mada-download ang {name} ({size}) sa PC na ito."
+  "Switching downloads {name} ({size}) to this PC.": "Kapag lumipat, mada-download ang {name} ({size}) sa PC na ito.",
+  "Remove this line": "Alisin ang linyang ito",
+  "Remove from here to the end": "Alisin mula rito hanggang dulo",
+  "Remove everything from {time}?": "Alisin ang lahat mula {time}?",
+  "The words and their audio are deleted for good, and the summary is written again.": "Permanenteng mabubura ang mga salita at audio nito, at isusulat muli ang buod.",
+  "Yogurt couldn't remove this. Try again once the summary is finished.": "Hindi ito naalis ng Yogurt. Subukan ulit kapag tapos na ang buod.",
+  "Your summary was edited by hand, so it stays as it is.": "Mano-manong na-edit ang buod mo, kaya mananatili ito."
 }
