@@ -915,6 +915,18 @@ describe('callWindow: the call window seen, then gone', () => {
     s.at(1_016_500); s.emit(meetCall(1_016_500, ['Dana Smith', 'Ann Lee']))
     expect(s.hook.callWindow(s.m.id)).toEqual({ goneMs: 0, tab: true })
   })
+  it('leaving a Meet call and keeping its tab ends it too: the page after the call has no one in it, or no hang-up button', () => {
+    const s = setup({ app: 'Chrome' })
+    s.start()
+    const on = (t: number, names: string[], leave: boolean): WatchLine => { const l = meetCall(t, names); if (leave) l.windows![0].tree.k!.push({ r: 'push button', t: 'Leave call' }); return l }
+    s.at(1_000_000); s.emit(on(1_000_000, ['Dana Smith', 'Ann Lee'], true))
+    // out of sight for a moment, then back
+    s.at(1_001_000); s.emit(on(1_001_000, [], true)); s.at(1_002_000); s.emit(on(1_002_000, ['Dana Smith'], true))
+    expect(s.hook.callWindow(s.m.id)).toEqual({ goneMs: 0, tab: true })
+    // a word on the page after the call that reads like a name
+    for (let t = 1_010_000; t <= 1_020_000; t += 500) { s.at(t); s.emit(on(t, ['Rejoin'], false)) }
+    expect(s.hook.callWindow(s.m.id)).toEqual({ goneMs: 10_000, tab: true })
+  })
   it('a Meet tab never seen with people (the pre-join screen) is no evidence either way', () => {
     const s = setup({ app: 'Chrome' })
     s.start()

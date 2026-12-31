@@ -14,7 +14,9 @@ export type CallKind = 'zoom' | 'teams' | 'meet' | 'webex'
 /** byMute: `speaking` is only the one other person not muted (Teams meetings mark nobody), not a mark of the app */
 export type CallReading = { speaking: string[]; participants: string[]; me: string | null; byMute?: boolean
   /** Zoom's tiles that say unmuted: who might be talking, matched to voices after the meeting (voices/unmuted.ts) */
-  unmuted?: string[] }
+  unmuted?: string[]
+  /** Meet's hang-up button was on the page: a call is on */
+  leave?: boolean }
 
 // A role has two names: macOS Accessibility says AXTabGroup, AXStaticText, AXRow, AXOutline; AT-SPI (Linux) says
 // page tab, label/static/text, table row/list item, tree table/table/list. The rules below know both. Windows's helper
@@ -228,7 +230,9 @@ const MEET_WORDS = new Set(['meet', 'reframe', 'captions', 'chat', 'people', 'ac
   // the words on a tile's own controls (#355: "Mute" was given lines of the transcript)
   'mute', 'unmute', 'muted', 'unpin', 'remove',
   // the badges Meet shows while it transcribes or records
-  'transcribing', 'recording'])
+  'transcribing', 'recording',
+  // the badge beside a guest in the People panel, and what a tooltip says
+  'visitor', 'close'])
 /** a control: its text is its label, never a name (Close, Mute, in whatever language) */
 const CONTROL = new Set(['AXButton', 'AXLink', 'AXMenuItem', 'AXCheckBox', 'AXRadioButton', 'AXPopUpButton', 'AXMenuButton', 'AXTab',
   'push button', 'toggle button', 'link', 'menu item', 'check box', 'radio button', 'combo box', 'button'])
@@ -272,23 +276,42 @@ function meetName(text: string): string | null {
 const LIVE = new Set(['alert', 'notification', 'status bar', 'status', 'log', 'marquee', 'timer', 'AXApplicationAlert', 'AXApplicationStatus', 'AXApplicationLog', 'AXApplicationTimer', 'AXApplicationMarquee'])
 const isLive = (n: AxNode) => LIVE.has(n.r) || (!!n.s && LIVE.has(n.s))
 
-function readMeet(windows: AxWindow[], o: { talkingClasses?: string[] }): CallReading {
+/** Meet's own page in the window: with one there, nothing outside it is a person (Chrome's own labels read like names too:
+ * the site's address in a hidden overlay, whose "tile" was the whole window, was given every line anyone spoke) */
+const meetPage = (n: AxNode) => PAGE.has(n.r) && /\bMeet\b/.test(n.t ?? n.d ?? '')
+/** a People panel row carries its person's name; what else it writes is a badge ("Visitor") */
+const rowName = (up: AxNode[]) => {
+  const row = [...up].reverse().find((a) => ROW.has(a.r))
+  return meetName(row?.t ?? row?.d ?? '')
+}
+
+/** Meet's hang-up button, there for as long as the call is. English only: without it nothing is said either way */
+const MEET_LEAVE = /^leave call$/i
+
+function readMeet(windows: AxWindow[], o: { talkingClasses?: string[]; myNames?: string[] }): CallReading {
   const marks = new Set(o.talkingClasses ?? MEET_TALKING_CLASSES)
   const groups = new Map<AxNode, string[]>()
+  let leave = false
   /** names Meet wrote with "(You)" after them: the person's own tile or People row (#112) */
   const mine = new Set<string>()
   for (const w of windows) {
     if (w.title && !/\bMeet\b/.test(w.title)) continue
     const skip = new Set((w.title ?? '').split(/\s+[-–—]\s+/).map(low))
-    let marked = false
-    walk(w.tree, (n) => { if (n.c?.includes(MEET_NAME_MARK)) marked = true })
+    let marked = false, paged = false
+    walk(w.tree, (n) => { if (meetPage(n)) paged = true; if (CONTROL.has(n.r) && MEET_LEAVE.test(n.t ?? n.d ?? '')) leave = true; if (n.c?.includes(MEET_NAME_MARK)) marked = true })
     walk(w.tree, (n, up) => {
       if (!STATIC_TEXT.has(n.r) || up.length < TILE_UP || otherPage(up) || up.some(isLive) || up.some((a) => !MEET_PAGE.has(a.r) && MEET_CHAT.test(a.d ?? a.t ?? ''))) return
       const tile = up.slice(-TILE_UP)
       if (tile.some((a) => CONTROL.has(a.r)) || (marked && !tile.some((a) => a.c?.includes(MEET_NAME_MARK)))) return
+      // the whole tile sits inside the page, not only the label
+      if (paged && !up.slice(0, -TILE_UP + 1).some(meetPage)) return
       const text = n.v ?? n.t
       if (!text) return
+      const row = rowName(up)
+      // Meet on Windows writes "(You)" as a label of its own beside my name in the People panel
+      if (row && /^\(you\)$/i.test(text.trim())) { mine.add(low(row)); return }
       const name = meetName(text)
+      if (row && name && low(name) !== low(row)) return
       if (!name || skip.has(low(name))) return
       if (/\(you\)\s*$/i.test(text)) mine.add(low(name))
       const root = up[up.length - TILE_UP]
@@ -307,7 +330,13 @@ function readMeet(windows: AxWindow[], o: { talkingClasses?: string[] }): CallRe
     walk(root, (x) => { if (x.c?.some((c) => marks.has(c))) talking = true })
     if (talking) speaking.push(one[0])
   }
-  return { speaking: uniq(speaking), participants: uniq(participants), me }
+  // Settings can hold only a first name ("Dana") where Meet shows "Dana Smith": the one person in the call with it is me
+  if (!me) {
+    const first = new Set((o.myNames ?? []).filter((m) => m && !/[\s@]/.test(m.trim())).map((m) => low(m.trim())))
+    const same = uniq(participants).filter((p) => first.has(low(p.split(/\s+/)[0])))
+    if (same.length === 1) me = same[0]
+  }
+  return { speaking: uniq(speaking), participants: uniq(participants), me, ...(leave ? { leave } : {}) }
 }
 
 // ---- Microsoft Teams (new Teams, com.microsoft.teams2, and classic) ----

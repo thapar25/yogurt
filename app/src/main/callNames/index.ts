@@ -69,7 +69,7 @@ const LOGGED_CHANGES = 30
 const LOOK_BACK_MS = 2 * 60_000
 
 type Sample = Omit<CallSample, 'ms'> & { t: number }
-type Session = { app: string | null; ids: string[]; pids?: number[]; heardAt: number; quietMs: number; restarts: number; samples: Sample[]; /** the app's name for each line heard so far, by its start */ said: Map<number, string | null>; priorLines: Set<number>; watch?: { stop(): void }; everyApp: boolean; offset?: number; startedAt: number; pictured: boolean; missPictured?: boolean; picturedPeople?: boolean; picturedTalking?: boolean; picturedUnmarked?: boolean; picturedLost?: boolean; picturedNobody?: boolean; errors: Set<string>; last: string; logged: number; /** a call window with people was read (Zoom, Teams, a Meet tab) */ windowSeen?: CallKind; /** since when the readings say that window is gone, and the last one that said so */ goneSince?: number; goneAt?: number }
+type Session = { app: string | null; ids: string[]; pids?: number[]; heardAt: number; quietMs: number; restarts: number; samples: Sample[]; /** the app's name for each line heard so far, by its start */ said: Map<number, string | null>; priorLines: Set<number>; watch?: { stop(): void }; everyApp: boolean; offset?: number; startedAt: number; pictured: boolean; missPictured?: boolean; picturedPeople?: boolean; picturedTalking?: boolean; picturedUnmarked?: boolean; picturedLost?: boolean; picturedNobody?: boolean; errors: Set<string>; last: string; logged: number; /** a call window with people was read (Zoom, Teams, a Meet tab) */ windowSeen?: CallKind; /** since when the readings say that window is gone, and the last one that said so */ goneSince?: number; goneAt?: number; /** Meet's hang-up button was seen */ leaveSeen?: boolean; /** goneSince comes from Meet's own page after the call, not from a window that closed */ leftPage?: boolean }
 
 export function hookCallNames(p: {
   store: Pick<Store, 'meeting' | 'segments' | 'setSegmentSpeakers' | 'updateMeeting' | 'saveRecordingSpeakers' | 'recordingSpeakers'>
@@ -126,7 +126,7 @@ export function hookCallNames(p: {
         windowBack(s)
       }
       else if (gone && s.windowSeen) {
-        if (s.goneSince === undefined) { s.goneSince = now(); log(`call names: the ${s.windowSeen} call window went away`) }
+        if (s.goneSince === undefined || s.leftPage) { s.leftPage = undefined; s.goneSince = now(); log(`call names: the ${s.windowSeen} call window went away`) }
         s.goneAt = now()
       } else { s.goneSince = undefined; s.goneAt = undefined }
       const why = l.error ?? 'nothing read'
@@ -142,7 +142,7 @@ export function hookCallNames(p: {
       if (!s.errors.has(why)) { s.errors.add(why); log(`call names: ${why}`) }
       return
     }
-    const { byMute, ...r } = readCall(kind, l.windows, { myNames: p.myNames() })
+    const { byMute, leave, ...r } = readCall(kind, l.windows, { myNames: p.myNames() })
     // The first reading of each meeting goes to the log in short, so a real call shows what its app gives. Teams opens
     // the mic on its join screen, minutes before the call (#138), so the first reading with people in it goes there too.
     // Meet's lobby shows people too (#112), so the first reading with someone marked talking goes there as well, long
@@ -177,8 +177,17 @@ export function hookCallNames(p: {
     // a Meet tab too while its call goes on, so callWindow says it is a tab, and watch.ts counts it gone only while the
     // browser is off the mic as well (12-09: with the browser's mic alone, an ended Meet call waited for a quiet minute).
     if (kind === 'zoom' || kind === 'teams' || kind === 'meet') {
-      if (r.participants.length) s.windowSeen ??= kind
-      windowBack(s)
+      // Leaving a Meet call keeps its tab, on a page still titled Meet that says so: no one is in it, and its hang-up
+      // button is gone. That is the call gone too (watch.ts still wants the browser off the mic as well).
+      const left = kind === 'meet' && !!s.windowSeen && (!r.participants.length || (!!s.leaveSeen && !leave))
+      if (leave) s.leaveSeen = true
+      if (left) { s.goneSince ??= now(); s.goneAt = now(); s.leftPage = true }
+      else {
+        if (r.participants.length) s.windowSeen ??= kind
+        // people out of sight for a reading or two is common: not worth a line in the log each time
+        if (s.leftPage) { s.goneSince = undefined; s.goneAt = undefined; s.leftPage = undefined }
+        windowBack(s)
+      }
     }
     // counts only: main.log is pasted into public issues, and names belong to the people in the call
     const said = `${r.speaking.length} of ${r.participants.length}${r.me ? ', me known' : ''}`

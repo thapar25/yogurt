@@ -328,6 +328,32 @@ describe('Google Meet', () => {
     expect(readCall('meet', [chrome(page(undefined, ['Dana Smith']))]).participants).toEqual(['Dana Smith'])
   })
 
+  // 12-31: a Meet call added "meet.google.com" (Chrome's own label, in a hidden overlay beside the page), "Visitor" (a
+  // badge in the People panel) and an extension's button as people, and "meet.google.com" was given lines: its tile was
+  // the whole window, the talking mark inside it
+  it("never reads Chrome's own labels or a People row's badge as people", () => {
+    const row = (name: string, ...labels: string[]) => {
+      let n = node('panel', {}, ...[name, ...labels].map((t) => node('label', { t })))
+      for (let i = 0; i < 5; i++) n = node('panel', {}, n)
+      return node('list item', { t: name }, n)
+    }
+    const talking = { ...winTile('Ann Lee'), c: ['v5h6Xc'] }
+    const meet = node('document web', { t: 'Meet - abc-defg-hij' }, talking, node('list', { t: 'Participants' }, row('Dana Smith', '(You)'), row('Notetaker Dana', 'Visitor')), node('panel', {}, node('label', { t: 'Start Conversation' })))
+    const overlay = node('panel', {}, node('label', { t: 'meet.google.com' }))
+    let deep: AxNode = node('panel', {}, meet, overlay)
+    for (let i = 0; i < 8; i++) deep = node('panel', {}, deep)
+    const r = readCall('meet', [win(node('frame', { t: 'Meet - abc-defg-hij - Google Chrome' }, deep), 'Meet - abc-defg-hij - Google Chrome')])
+    expect([...r.participants].sort()).toEqual(['Ann Lee', 'Dana Smith', 'Notetaker Dana'])
+    expect(r).toMatchObject({ speaking: ['Ann Lee'], me: 'Dana Smith' })
+  })
+
+  it('knows me by the first name in Settings, only when one person has it', () => {
+    const at = (...names: string[]) => readCall('meet', [chrome(page('Meet - abc-defg-hij', names))], { myNames: ['Dana'] }).me
+    expect(at('Dana Smith', 'Ann Lee')).toBe('Dana Smith')
+    expect(at('Dana Smith', 'Dana Lee')).toBeNull()
+    expect(at('Ann Lee', 'Notetaker Dana')).toBeNull()
+  })
+
   it("Meet's own badges are never people: Transcribing, Recording", () => {
     expect(readCall('meet', [chrome(page('Meet - abc-defg-hij', ['Dana Smith', 'Transcribing', 'Recording']))]).participants).toEqual(['Dana Smith'])
   })
